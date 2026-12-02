@@ -18,30 +18,9 @@
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-
-    /* Pantalla de Login */
-    #login-screen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .login-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-    }
-    .login-card h2 { margin: 0 0 6px; font-size: 1.25rem; }
-    .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
     /* App Principal */
-    #app-screen { display: none; padding-bottom: 40px; }
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -264,28 +243,9 @@
     }
 
     .status-msg { font-size: 0.82rem; margin-top: 8px; color: var(--muted); }
-    .error-msg { color: var(--danger); font-size: 0.84rem; margin-top: 8px; }
   </style>
 </head>
 <body>
-
-  <!-- PANTALLA DE INICIO DE SESIÓN -->
-  <div id="login-screen">
-    <form class="login-card" id="login-form">
-      <h2>Fundación Social Rey de Paz</h2>
-      <p>Inicia sesión para gestionar expedientes de menores</p>
-      <div style="margin-bottom: 12px;">
-        <label for="login-email">Correo electrónico</label>
-        <input type="email" id="login-email" required placeholder="usuario@fundacion.org" />
-      </div>
-      <div style="margin-bottom: 14px;">
-        <label for="login-password">Contraseña</label>
-        <input type="password" id="login-password" required placeholder="••••••••" />
-      </div>
-      <button type="submit" class="btn-primary" style="width: 100%;">Iniciar sesión</button>
-      <div id="login-error" class="error-msg"></div>
-    </form>
-  </div>
 
   <!-- APLICACIÓN PRINCIPAL -->
   <div id="app-screen">
@@ -294,12 +254,11 @@
         <img id="header-logo" src="" alt="Logo Fundación" style="display:none;" />
         <div>
           <div class="brand-title">Fundación Social Rey de Paz</div>
-          <div class="brand-sub">Gestión Integral de Menores · <span id="user-email"></span></div>
+          <div class="brand-sub">Gestión Integral de Menores</div>
         </div>
       </div>
       <div class="header-actions">
         <button type="button" class="btn-secondary btn-sm" id="btn-open-logo">Configurar Logo</button>
-        <button type="button" class="btn-danger btn-sm" id="btn-logout">Cerrar sesión</button>
       </div>
     </header>
 
@@ -310,9 +269,15 @@
         <form id="expediente-form" class="form-grid">
           <input type="hidden" id="doc-id" />
 
+          <div class="full">
+            <label for="direccion">Dirección / Sector / Barrio *</label>
+            <input type="text" id="direccion" list="direcciones-sugeridas" placeholder="Ej. Poder popular 2" />
+            <datalist id="direcciones-sugeridas"></datalist>
+          </div>
+
           <div>
             <label for="codigo_expediente">Código expediente *</label>
-            <input type="text" id="codigo_expediente" required placeholder="EXP-2026-01" />
+            <input type="text" id="codigo_expediente" required placeholder="Ej. PP2-001" />
           </div>
           <div>
             <label for="anio_registro">Año registro *</label>
@@ -358,12 +323,6 @@
           <div>
             <label for="enfermedad">Enfermedad</label>
             <input type="text" id="enfermedad" placeholder="Ninguna / Especificar" />
-          </div>
-
-          <div class="full">
-            <label for="direccion">Dirección / Sector / Barrio</label>
-            <input type="text" id="direccion" list="direcciones-sugeridas" placeholder="Ej. Poder popular 2" />
-            <datalist id="direcciones-sugeridas"></datalist>
           </div>
 
           <!-- FOTO DEL MENOR: ARCHIVO O CÁMARA -->
@@ -482,12 +441,6 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getAuth,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
       getFirestore,
       collection,
       doc,
@@ -510,16 +463,12 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const loginScreen = document.getElementById("login-screen");
-    const appScreen = document.getElementById("app-screen");
-    const loginForm = document.getElementById("login-form");
-    const loginError = document.getElementById("login-error");
-    const userEmailSpan = document.getElementById("user-email");
-
     const expedienteForm = document.getElementById("expediente-form");
+    const direccionInput = document.getElementById("direccion");
+    const codigoInput = document.getElementById("codigo_expediente");
+    const docIdInput = document.getElementById("doc-id");
     const formStatus = document.getElementById("form-status");
     const tbody = document.getElementById("ninos-tbody");
     const searchInput = document.getElementById("search-input");
@@ -548,16 +497,23 @@
     const logoFileInput = document.getElementById("logo_file_input");
     const logoModalPreview = document.getElementById("logo_modal_preview");
 
+    const siglasPersonalizadas = {
+      "sector norte": "NOR",
+      "norte": "NOR",
+      "sector sur": "SUR",
+      "sur": "SUR",
+      "centro": "CEN",
+      "sector centro": "CEN"
+    };
+
     let expedientesCache = [];
     let currentFotoBase64 = "";
     let currentLogoBase64 = "";
     let tempLogoBase64 = "";
-    let unsubscribeNinos = null;
     let mediaStream = null;
     let currentFacingMode = "environment";
     let activeView = "sectors";
 
-    // Normaliza dirección para agrupar "Poder popular 2" y "PODER POPULAR 2" en el mismo sector
     function normalizarSector(direccion) {
       const limpia = String(direccion || "").trim().replace(/\s+/g, " ");
       if (!limpia) return "Sin dirección / sector";
@@ -565,6 +521,70 @@
         .toLowerCase()
         .replace(/(^|\s)\S/g, (letra) => letra.toUpperCase());
     }
+
+    function obtenerSiglasSector(direccion) {
+      const limpia = String(direccion || "").trim().replace(/\s+/g, " ");
+      if (!limpia) return "GEN";
+
+      const clave = limpia.toLowerCase();
+      if (siglasPersonalizadas[clave]) {
+        return siglasPersonalizadas[clave].toUpperCase();
+      }
+
+      const sinAcentos = limpia
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9\s]/g, " ")
+        .trim();
+
+      const partes = sinAcentos.split(/\s+/).filter(Boolean);
+      const palabras = partes.filter((p) => /[a-zA-Z]/.test(p));
+      const numeros = partes.filter((p) => /^\d+$/.test(p));
+
+      let siglas = "";
+      if (palabras.length >= 2) {
+        siglas = palabras.map((p) => p[0].toUpperCase()).join("").slice(0, 4);
+      } else if (palabras.length === 1) {
+        siglas = palabras[0].slice(0, 3).toUpperCase();
+      } else {
+        siglas = "SEC";
+      }
+
+      if (numeros.length > 0) {
+        siglas += numeros[numeros.length - 1];
+      }
+
+      return siglas;
+    }
+
+    function generarCodigoPorSector(direccion, excluirDocId = "") {
+      const sectorNormalizado = normalizarSector(direccion);
+      if (sectorNormalizado === "Sin dirección / sector") return "";
+
+      const siglas = obtenerSiglasSector(direccion);
+      const mismosSector = expedientesCache.filter(
+        (item) => item.id !== excluirDocId && normalizarSector(item.direccion) === sectorNormalizado
+      );
+
+      let maxNum = 0;
+      const regex = new RegExp(`^${siglas}[-_]?(\\d+)$`, "i");
+      for (const item of mismosSector) {
+        const match = String(item.codigo_expediente || "").trim().match(regex);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      }
+
+      const siguiente = Math.max(maxNum, mismosSector.length) + 1;
+      return `${siglas}-${String(siguiente).padStart(3, "0")}`;
+    }
+
+    direccionInput.addEventListener("input", () => {
+      if (!docIdInput.value) {
+        codigoInput.value = generarCodigoPorSector(direccionInput.value);
+      }
+    });
 
     function actualizarSugerenciasDireccion() {
       const sectoresUnicos = [...new Set(
@@ -578,7 +598,6 @@
         .join("");
     }
 
-    // Cambio entre vista por sectores y vista de tabla
     btnViewSectors.addEventListener("click", () => {
       activeView = "sectors";
       btnViewSectors.classList.add("active");
@@ -709,39 +728,6 @@
       setFotoPreview("");
     });
 
-    // --- LOGIN ---
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      loginError.textContent = "";
-      const email = document.getElementById("login-email").value.trim();
-      const password = document.getElementById("login-password").value;
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        loginError.textContent = "Error al iniciar sesión: verifica correo y contraseña.";
-      }
-    });
-
-    document.getElementById("btn-logout").addEventListener("click", async () => {
-      stopCameraStream();
-      await signOut(auth);
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        loginScreen.style.display = "none";
-        appScreen.style.display = "block";
-        userEmailSpan.textContent = user.email;
-        await cargarLogoFundacion();
-        escucharExpedientes();
-      } else {
-        appScreen.style.display = "none";
-        loginScreen.style.display = "flex";
-        stopCameraStream();
-        if (unsubscribeNinos) unsubscribeNinos();
-      }
-    });
-
     // --- LOGO DE LA FUNDACIÓN ---
     async function cargarLogoFundacion() {
       try {
@@ -796,12 +782,15 @@
     // --- EXPEDIENTES ---
     function escucharExpedientes() {
       const ninosRef = collection(db, "ninos");
-      unsubscribeNinos = onSnapshot(ninosRef, (snapshot) => {
+      onSnapshot(ninosRef, (snapshot) => {
         expedientesCache = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
         expedientesCache.sort((a, b) =>
           String(a.codigo_expediente || "").localeCompare(String(b.codigo_expediente || ""))
         );
         actualizarSugerenciasDireccion();
+        if (!docIdInput.value && direccionInput.value.trim()) {
+          codigoInput.value = generarCodigoPorSector(direccionInput.value);
+        }
         renderVistas();
       }, (err) => {
         sectorsContainer.innerHTML = `<p>Error al cargar datos: ${escapeHtml(err.message)}</p>`;
@@ -830,7 +819,6 @@
       const filtrados = obtenerFiltrados();
       totalCount.textContent = filtrados.length;
 
-      // Agrupar por sector / dirección
       const gruposMap = new Map();
       for (const n of filtrados) {
         const sector = normalizarSector(n.direccion);
@@ -855,18 +843,16 @@
         return;
       }
 
-      // Resumen rápido de cuántos niños hay por sector
       sectorsSummary.innerHTML = gruposOrdenados
         .map(([sector, lista]) =>
-          `<span class="sector-pill">${escapeHtml(sector)}: <strong>${lista.length}</strong> ${lista.length === 1 ? "niño" : "niños"}</span>`
+          `<span class="sector-pill">${escapeHtml(sector)} (${escapeHtml(obtenerSiglasSector(sector))}): <strong>${lista.length}</strong> ${lista.length === 1 ? "niño" : "niños"}</span>`
         )
         .join("");
 
-      // Tarjetas agrupadas por sector
       sectorsContainer.innerHTML = gruposOrdenados.map(([sector, lista]) => `
         <div class="sector-group">
           <div class="sector-header">
-            <span class="sector-title">${escapeHtml(sector)}</span>
+            <span class="sector-title">${escapeHtml(sector)} · <small style="color:var(--muted);">Sigla: ${escapeHtml(obtenerSiglasSector(sector))}</small></span>
             <span class="sector-count">${lista.length} ${lista.length === 1 ? "niño registrado" : "niños registrados"}</span>
           </div>
           <div class="table-wrap">
@@ -889,7 +875,6 @@
         </div>
       `).join("");
 
-      // Tabla clásica
       tbody.innerHTML = filtrados.map((n) => filaNinoHtml(n, true)).join("");
     }
 
@@ -924,7 +909,8 @@
     function limpiarFormulario() {
       stopCameraStream();
       expedienteForm.reset();
-      document.getElementById("doc-id").value = "";
+      docIdInput.value = "";
+      codigoInput.value = "";
       document.getElementById("anio_registro").value = new Date().getFullYear();
       document.getElementById("form-title").textContent = "Nuevo Expediente";
       setFotoPreview("");
@@ -938,9 +924,12 @@
       stopCameraStream();
       formStatus.textContent = "Guardando en Firestore...";
 
-      const docId = document.getElementById("doc-id").value;
+      const docId = docIdInput.value;
+      const direccionValor = direccionInput.value.trim();
+      const codigoFinal = codigoInput.value.trim() || generarCodigoPorSector(direccionValor, docId);
+
       const payload = {
-        codigo_expediente: document.getElementById("codigo_expediente").value.trim(),
+        codigo_expediente: codigoFinal,
         anio_registro: Number(document.getElementById("anio_registro").value) || new Date().getFullYear(),
         nombres: document.getElementById("nombres").value.trim(),
         apellidos: document.getElementById("apellidos").value.trim(),
@@ -950,7 +939,7 @@
         condicion_economica: document.getElementById("condicion_economica").value.trim(),
         discapacidad: document.getElementById("discapacidad").value.trim(),
         enfermedad: document.getElementById("enfermedad").value.trim(),
-        direccion: document.getElementById("direccion").value.trim(),
+        direccion: direccionValor,
         foto: currentFotoBase64 || "",
         tutor: {
           nombre: document.getElementById("tutor_nombre").value.trim(),
@@ -980,9 +969,9 @@
       stopCameraStream();
       const n = expedientesCache.find((item) => item.id === id);
       if (!n) return;
-      document.getElementById("doc-id").value = n.id;
+      docIdInput.value = n.id;
       document.getElementById("form-title").textContent = "Editar Expediente";
-      document.getElementById("codigo_expediente").value = n.codigo_expediente || "";
+      codigoInput.value = n.codigo_expediente || "";
       document.getElementById("anio_registro").value = n.anio_registro || "";
       document.getElementById("nombres").value = n.nombres || "";
       document.getElementById("apellidos").value = n.apellidos || "";
@@ -992,7 +981,7 @@
       document.getElementById("condicion_economica").value = n.condicion_economica || "";
       document.getElementById("discapacidad").value = n.discapacidad || "";
       document.getElementById("enfermedad").value = n.enfermedad || "";
-      document.getElementById("direccion").value = n.direccion || "";
+      direccionInput.value = n.direccion || "";
       document.getElementById("tutor_nombre").value = n.tutor?.nombre || "";
       document.getElementById("tutor_parentesco").value = n.tutor?.parentesco || "";
       document.getElementById("tutor_telefono").value = n.tutor?.telefono || "";
@@ -1363,6 +1352,10 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    // Iniciar carga de datos directamente sin login
+    cargarLogoFundacion();
+    escucharExpedientes();
   </script>
 </body>
 </html>
