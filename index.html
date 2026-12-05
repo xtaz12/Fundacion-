@@ -200,6 +200,12 @@
       font-size: 0.95rem;
       color: #0f172a;
     }
+    .sector-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .sector-count {
       background: var(--primary);
       color: #fff;
@@ -580,6 +586,64 @@
       return `${siglas}-${String(siguiente).padStart(3, "0")}`;
     }
 
+    // --- TELÉFONOS DE TUTORES Y GRUPO WHATSAPP POR SECTOR ---
+    function formatearTelefonoWhatsApp(telefono, codigoPais = "593") {
+      let digitos = String(telefono || "").replace(/\D/g, "");
+      if (!digitos) return "";
+
+      if (digitos.startsWith("00")) {
+        digitos = digitos.slice(2);
+      }
+      if (!digitos.startsWith(codigoPais)) {
+        if (digitos.startsWith("0")) {
+          digitos = codigoPais + digitos.slice(1);
+        } else if (digitos.length === 9) {
+          digitos = codigoPais + digitos;
+        }
+      }
+      return digitos;
+    }
+
+    function obtenerTelefonosPorSector(sectorNombre, listaExpedientes) {
+      const telefonos = new Set();
+      for (const n of listaExpedientes) {
+        if (normalizarSector(n.direccion) === sectorNombre) {
+          const telFormateado = formatearTelefonoWhatsApp(n.tutor?.telefono);
+          if (telFormateado) {
+            telefonos.add(`+${telFormateado}`);
+          }
+        }
+      }
+      return [...telefonos];
+    }
+
+    window.prepararGrupoWhatsAppSector = async (sectorEncoded) => {
+      const sectorNombre = decodeURIComponent(sectorEncoded);
+      const telefonos = obtenerTelefonosPorSector(sectorNombre, expedientesCache);
+
+      if (!telefonos.length) {
+        alert(`No hay teléfonos de tutores registrados en el sector "${sectorNombre}".`);
+        return;
+      }
+
+      const listaTexto = telefonos.join("\n");
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(listaTexto);
+        }
+      } catch (e) {
+        // Continúa mostrando la lista y abriendo WhatsApp si el navegador bloquea el portapapeles
+      }
+
+      const mensaje = encodeURIComponent(
+        `Grupo Fundación Social Rey de Paz - Sector: ${sectorNombre}\n\nNúmeros de tutores (${telefonos.length}):\n${telefonos.join(", ")}`
+      );
+      alert(
+        `Sector: ${sectorNombre}\nTeléfonos encontrados (${telefonos.length}):\n\n${listaTexto}\n\nSe intentaron copiar al portapapeles. A continuación se abrirá WhatsApp.`
+      );
+      window.open(`https://wa.me/?text=${mensaje}`, "_blank");
+    };
+
     direccionInput.addEventListener("input", () => {
       if (!docIdInput.value) {
         codigoInput.value = generarCodigoPorSector(direccionInput.value);
@@ -849,31 +913,39 @@
         )
         .join("");
 
-      sectorsContainer.innerHTML = gruposOrdenados.map(([sector, lista]) => `
-        <div class="sector-group">
-          <div class="sector-header">
-            <span class="sector-title">${escapeHtml(sector)} · <small style="color:var(--muted);">Sigla: ${escapeHtml(obtenerSiglasSector(sector))}</small></span>
-            <span class="sector-count">${lista.length} ${lista.length === 1 ? "niño registrado" : "niños registrados"}</span>
+      sectorsContainer.innerHTML = gruposOrdenados.map(([sector, lista]) => {
+        const totalTelefonos = obtenerTelefonosPorSector(sector, expedientesCache).length;
+        return `
+          <div class="sector-group">
+            <div class="sector-header">
+              <span class="sector-title">${escapeHtml(sector)} · <small style="color:var(--muted);">Sigla: ${escapeHtml(obtenerSiglasSector(sector))}</small></span>
+              <div class="sector-header-right">
+                <button type="button" class="btn-success btn-sm" onclick="window.prepararGrupoWhatsAppSector('${encodeURIComponent(sector)}')">
+                  Grupo WhatsApp (${totalTelefonos})
+                </button>
+                <span class="sector-count">${lista.length} ${lista.length === 1 ? "niño registrado" : "niños registrados"}</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Foto</th>
+                    <th>Código</th>
+                    <th>Menor</th>
+                    <th>Curso</th>
+                    <th>Tutor</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${lista.map((n) => filaNinoHtml(n, false)).join("")}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Foto</th>
-                  <th>Código</th>
-                  <th>Menor</th>
-                  <th>Curso</th>
-                  <th>Tutor</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${lista.map((n) => filaNinoHtml(n, false)).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       tbody.innerHTML = filtrados.map((n) => filaNinoHtml(n, true)).join("");
     }
@@ -1353,7 +1425,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Iniciar carga de datos directamente sin login
     cargarLogoFundacion();
     escucharExpedientes();
   </script>
