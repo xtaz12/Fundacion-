@@ -20,38 +20,49 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
-    /* App Principal */
+    /* Encabezado responsive */
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 10;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img {
-      width: 44px; height: 44px; object-fit: contain;
-      border-radius: 8px; border: 1px solid var(--border); background: #fff;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 220px;
     }
-    .brand-title { font-weight: 700; font-size: 1rem; }
-    .brand-sub { font-size: 0.8rem; color: var(--muted); }
+    .brand img {
+      max-width: 72px;
+      max-height: 44px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title { font-weight: 700; font-size: clamp(0.95rem, 2.5vw, 1.08rem); line-height: 1.2; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .container {
-      max-width: 1320px;
-      margin: 16px auto;
-      padding: 0 16px;
+      max-width: 1340px;
+      margin: 14px auto;
+      padding: 0 12px;
       display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 16px;
+      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      gap: 14px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .container { grid-template-columns: 1fr; }
     }
 
@@ -59,15 +70,22 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }
+    @media (min-width: 600px) {
+      .card { padding: 18px; }
     }
     .card h3 { margin: 0 0 12px; font-size: 1.05rem; }
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
     }
     .full { grid-column: 1 / -1; }
     label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
@@ -78,22 +96,30 @@
       border-radius: 8px;
       font-size: 0.9rem;
       background: #fff;
+      min-width: 0;
     }
 
-    button {
+    button, a.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       padding: 8px 12px;
       border: none;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+    .btn-disabled { background: #cbd5e1; color: #64748b; pointer-events: none; }
+    .btn-sm { padding: 5px 8px; font-size: 0.76rem; }
     .btn-outline {
       background: #fff;
       color: var(--text);
@@ -105,150 +131,223 @@
       border-color: var(--primary);
     }
 
-    .foto-controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .foto-preview-wrap {
+    /* Barra de estado de conexión y reintento */
+    .sync-banner {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
-    .foto-preview {
-      width: 84px; height: 84px; object-fit: cover;
-      border-radius: 8px; border: 1px solid var(--border);
-    }
-
-    /* Contenedor de cámara en vivo */
-    #camera-box {
-      display: none;
-      margin-top: 8px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #0f172a;
-      color: #fff;
-    }
-    #camera-video {
-      width: 100%;
-      max-height: 260px;
-      border-radius: 8px;
-      background: #000;
-      object-fit: cover;
-    }
-    .camera-actions {
-      display: flex;
+      justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 8px;
-      justify-content: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
+    .sync-banner.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    /* Panel de control de Cajas Navideñas */
+    .cajas-dashboard {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .cajas-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 560px) {
+      .cajas-stats { grid-template-columns: 1fr; }
+    }
+    .stat-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-box.completa { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+    .stat-box.proceso { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+    .stat-box.falta { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+    .stat-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .stat-num { font-size: 1.15rem; font-weight: 800; }
+
+    .caja-select-inline {
+      padding: 4px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-radius: 6px;
+      width: auto;
+      min-width: 112px;
+    }
+    .caja-select-inline.completa { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .caja-select-inline.proceso { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .caja-select-inline.falta { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+    .foto-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .foto-preview-wrap { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .foto-preview {
+      max-width: 96px; max-height: 96px; width: auto; height: auto;
+      object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+    }
+
+    #camera-box {
+      display: none; margin-top: 8px; padding: 10px;
+      border: 1px solid var(--border); border-radius: 10px; background: #0f172a; color: #fff;
+    }
+    #camera-video { width: 100%; max-height: 260px; border-radius: 8px; background: #000; object-fit: cover; }
+    .camera-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; justify-content: center; }
 
     .toolbar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 12px;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
+      display: flex; gap: 10px; margin-bottom: 12px;
+      align-items: center; justify-content: space-between; flex-wrap: wrap;
     }
-    .view-tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
+    .search-box { flex: 1 1 220px; max-width: 340px; }
+    .view-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 
-    /* Grupos por Sector / Dirección */
-    .sectors-summary {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
+    .sectors-summary { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
     .sector-pill {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      padding: 4px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
     }
     .sector-group {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 14px;
-      overflow: hidden;
-      background: #fff;
+      border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 14px; overflow: hidden; background: #fff;
     }
     .sector-header {
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      background: #f8fafc; border-bottom: 1px solid var(--border); padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
-    .sector-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: #0f172a;
-    }
-    .sector-header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .sector-title { font-weight: 700; font-size: 0.94rem; color: #0f172a; }
+    .sector-substats { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .sector-header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .sector-count {
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
+      background: var(--primary); color: #fff;
+      font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
     }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td {
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 620px; }
+    th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     .sector-group table tr:last-child td { border-bottom: none; }
     th { background: #f8fafc; font-weight: 700; }
-    .avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
-    .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      object-fit: cover; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .actions-cell { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 
-    /* Modal Logo */
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 30;
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      align-items: center; justify-content: center; padding: 16px; z-index: 30;
     }
     .modal {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 20px;
-      width: 100%;
-      max-width: 400px;
-      border: 1px solid var(--border);
+      background: var(--card); border-radius: 12px; padding: 20px;
+      width: 100%; max-width: 400px; border: 1px solid var(--border);
+    }
+    .modal-logo-preview {
+      max-width: 180px; max-height: 90px; width: auto; height: auto;
+      object-fit: contain; margin-top: 10px; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px; background: #fff;
+    }
+    .status-msg { font-size: 0.82rem; margin-top: 8px; color: var(--muted); }
+
+    /* VISTA DE FICHA INTERNA */
+    #ficha-overlay {
+      display: none; position: fixed; inset: 0; background: #eef2f6;
+      z-index: 50; overflow-y: auto; padding: 12px;
+    }
+    .ficha-topbar {
+      max-width: 780px; margin: 0 auto 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; flex-wrap: wrap; background: #ffffff;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      position: sticky; top: 0; z-index: 5; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .ficha-page {
+      max-width: 780px; margin: 0 auto 30px; background: #ffffff;
+      border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    .ficha-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 18px 20px; background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff; flex-wrap: wrap;
+    }
+    .ficha-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .ficha-logo {
+      max-width: 110px; max-height: 64px; width: auto; height: auto;
+      object-fit: contain; background: #ffffff; padding: 6px; border-radius: 8px; flex-shrink: 0;
+    }
+    .ficha-logo-placeholder {
+      padding: 8px 12px; background: rgba(255, 255, 255, 0.15); border-radius: 8px;
+      border: 1px dashed rgba(255, 255, 255, 0.6); font-size: 11px; text-align: center;
+    }
+    .ficha-org-name { font-size: clamp(1rem, 3vw, 1.15rem); font-weight: 700; margin: 0 0 2px; }
+    .ficha-org-sub { font-size: 12px; opacity: 0.9; margin: 0; }
+    .ficha-code-box {
+      text-align: right; background: rgba(255, 255, 255, 0.14);
+      padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .ficha-code-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; }
+    .ficha-code-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .ficha-year { font-size: 12px; margin-top: 2px; }
+    .ficha-body { padding: 18px 20px; }
+    .perfil-top {
+      display: flex; gap: 16px; align-items: center; padding-bottom: 16px;
+      margin-bottom: 18px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap;
+    }
+    .menor-foto {
+      width: 110px; height: 124px; object-fit: cover; border-radius: 10px;
+      border: 2px solid #cbd5e1; background: #f8fafc; flex-shrink: 0;
+    }
+    .menor-foto-vacia {
+      width: 110px; height: 124px; display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; border: 2px dashed #cbd5e1; background: #f8fafc;
+      color: #64748b; font-size: 12px; text-align: center; padding: 8px; flex-shrink: 0;
+    }
+    .menor-nombre { font-size: clamp(1.1rem, 3.5vw, 1.35rem); font-weight: 700; color: #0f172a; margin: 0 0 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+      padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    }
+    .section-title {
+      font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+      color: #1e3a8a; border-left: 4px solid #1d4ed8; padding-left: 10px; margin: 16px 0 10px;
+    }
+    .datos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    @media (max-width: 600px) { .datos-grid { grid-template-columns: 1fr; } }
+    .dato-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; }
+    .dato-item.full-row { grid-column: 1 / -1; }
+    .dato-label { display: block; font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 3px; }
+    .dato-valor { font-size: 13px; font-weight: 600; color: #0f172a; word-break: break-word; }
+    .firmas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 38px; padding-top: 10px; }
+    @media (max-width: 520px) { .firmas { grid-template-columns: 1fr; gap: 24px; } }
+    .firma-linea { border-top: 1px solid #475569; text-align: center; padding-top: 6px; font-size: 12px; color: #334155; }
+    .ficha-footer {
+      margin-top: 22px; padding-top: 12px; border-top: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; font-size: 11px; color: #64748b; flex-wrap: wrap; gap: 6px;
     }
 
-    .status-msg { font-size: 0.82rem; margin-top: 8px; color: var(--muted); }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      #app-screen, #logo-modal, .ficha-topbar { display: none !important; }
+      #ficha-overlay { position: static; padding: 0; background: #ffffff; overflow: visible; }
+      .ficha-page { box-shadow: none; border: none; max-width: 100%; margin: 0; }
+      .ficha-header, .badge, .dato-item { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body>
@@ -258,9 +357,9 @@
     <header>
       <div class="brand">
         <img id="header-logo" src="" alt="Logo Fundación" style="display:none;" />
-        <div>
+        <div class="brand-text">
           <div class="brand-title">Fundación Social Rey de Paz</div>
-          <div class="brand-sub">Gestión Integral de Menores</div>
+          <div class="brand-sub">Gestión Integral de Menores y Cajas Navideñas</div>
         </div>
       </div>
       <div class="header-actions">
@@ -318,15 +417,24 @@
             <input type="text" id="anio_escolar" placeholder="Ej. 4to Básica" />
           </div>
           <div>
+            <label for="estado_caja">Estado caja navideña</label>
+            <select id="estado_caja">
+              <option value="Falta caja">Falta caja</option>
+              <option value="En proceso">En proceso</option>
+              <option value="Completa">Completa</option>
+            </select>
+          </div>
+
+          <div>
             <label for="condicion_economica">Condición económica</label>
             <input type="text" id="condicion_economica" placeholder="Ej. Vulnerable" />
           </div>
-
           <div>
             <label for="discapacidad">Discapacidad</label>
             <input type="text" id="discapacidad" placeholder="Ninguna / Especificar" />
           </div>
-          <div>
+
+          <div class="full">
             <label for="enfermedad">Enfermedad</label>
             <input type="text" id="enfermedad" placeholder="Ninguna / Especificar" />
           </div>
@@ -378,7 +486,7 @@
             <input type="text" id="tutor_cedula" />
           </div>
 
-          <div class="full" style="display:flex;gap:8px;margin-top:6px;">
+          <div class="full" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
             <button type="submit" class="btn-primary" id="btn-save" style="flex:1;">Guardar expediente</button>
             <button type="button" class="btn-secondary" id="btn-cancel-edit">Limpiar</button>
           </div>
@@ -386,13 +494,43 @@
         </form>
       </section>
 
-      <!-- PANEL DE EXPEDIENTES (AGRUPADOS POR DIRECCIÓN / TABLA) -->
+      <!-- PANEL DE EXPEDIENTES -->
       <section class="card">
         <div class="toolbar">
           <h3 style="margin:0;">
             Expedientes (<span id="total-count">0</span>) · Sectores (<span id="sectors-count">0</span>)
           </h3>
-          <input type="search" id="search-input" placeholder="Buscar sector, código, nombre o tutor..." style="max-width:300px;" />
+          <input type="search" id="search-input" class="search-box" placeholder="Buscar sector, código, nombre o tutor..." />
+        </div>
+
+        <!-- ESTADO DE SINCRONIZACIÓN Y BOTÓN REINTENTAR -->
+        <div class="sync-banner" id="sync-banner">
+          <span id="sync-status-text">Sincronizando expedientes...</span>
+          <button type="button" class="btn-outline btn-sm" id="btn-retry-sync">Reintentar carga</button>
+        </div>
+
+        <!-- RESUMEN Y FILTRO DE CAJAS NAVIDEÑAS -->
+        <div class="cajas-dashboard">
+          <div class="cajas-stats">
+            <div class="stat-box completa">
+              <span class="stat-label">Cajas Completas</span>
+              <span class="stat-num" id="count-completa">0</span>
+            </div>
+            <div class="stat-box proceso">
+              <span class="stat-label">En Proceso</span>
+              <span class="stat-num" id="count-proceso">0</span>
+            </div>
+            <div class="stat-box falta">
+              <span class="stat-label">Falta Caja</span>
+              <span class="stat-num" id="count-falta">0</span>
+            </div>
+          </div>
+          <div class="view-tabs" style="margin-bottom:0;">
+            <button type="button" class="btn-outline btn-sm active" data-caja-filter="todos">Todos</button>
+            <button type="button" class="btn-outline btn-sm" data-caja-filter="En proceso">En proceso</button>
+            <button type="button" class="btn-outline btn-sm" data-caja-filter="Completa">Cajas completas</button>
+            <button type="button" class="btn-outline btn-sm" data-caja-filter="Falta caja">Falta caja</button>
+          </div>
         </div>
 
         <div class="view-tabs">
@@ -400,13 +538,11 @@
           <button type="button" class="btn-outline btn-sm" id="btn-view-table">Vista de Tabla</button>
         </div>
 
-        <!-- VISTA AGRUPADA POR DIRECCIÓN / SECTOR -->
         <div id="sectors-view">
           <div class="sectors-summary" id="sectors-summary"></div>
           <div id="sectors-container">Cargando expedientes...</div>
         </div>
 
-        <!-- VISTA DE TABLA CLÁSICA -->
         <div id="table-view" style="display:none;">
           <div class="table-wrap">
             <table>
@@ -415,8 +551,8 @@
                   <th>Foto</th>
                   <th>Código</th>
                   <th>Menor</th>
+                  <th>Caja Navideña</th>
                   <th>Dirección / Sector</th>
-                  <th>Tutor</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -430,13 +566,22 @@
     </div>
   </div>
 
+  <!-- VISTA DE FICHA INTERNA CON BOTÓN DE REGRESAR -->
+  <div id="ficha-overlay" aria-hidden="true">
+    <div class="ficha-topbar">
+      <button type="button" class="btn-secondary" id="btn-ficha-back">← Regresar</button>
+      <button type="button" class="btn-primary" id="btn-ficha-print">Imprimir / Guardar PDF</button>
+    </div>
+    <div id="ficha-content"></div>
+  </div>
+
   <!-- MODAL CONFIGURACIÓN DE LOGO -->
   <div class="modal-backdrop" id="logo-modal">
     <div class="modal">
       <h3 style="margin-top:0;">Logotipo de la Fundación</h3>
       <label for="logo_file_input">Seleccionar imagen del logo</label>
       <input type="file" id="logo_file_input" accept="image/*" />
-      <img id="logo_modal_preview" class="foto-preview" alt="Logo preview" style="display:none;width:100px;height:100px;object-fit:contain;margin-top:8px;" />
+      <img id="logo_modal_preview" class="modal-logo-preview" alt="Logo preview" style="display:none;" />
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
         <button type="button" class="btn-secondary" id="btn-close-logo">Cancelar</button>
         <button type="button" class="btn-primary" id="btn-save-logo">Guardar logo</button>
@@ -444,989 +589,973 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      setDoc,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- FIREBASE COMPAT SDK (MÁS ESTABLE EN WEBVIEW DE APPCREATOR24) -->
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+  <script>
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyCRLabiJ1hesWeImwTSTcca0qSGrDxpaYs",
+        authDomain: "fundacion-rey-de-paz-8f26e.firebaseapp.com",
+        projectId: "fundacion-rey-de-paz-8f26e",
+        storageBucket: "fundacion-rey-de-paz-8f26e.firebasestorage.app",
+        messagingSenderId: "945811726160",
+        appId: "1:945811726160:web:587664e11256aa35a85655"
+      };
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCRLabiJ1hesWeImwTSTcca0qSGrDxpaYs",
-      authDomain: "fundacion-rey-de-paz-8f26e.firebaseapp.com",
-      projectId: "fundacion-rey-de-paz-8f26e",
-      storageBucket: "fundacion-rey-de-paz-8f26e.firebasestorage.app",
-      messagingSenderId: "945811726160",
-      appId: "1:945811726160:web:587664e11256aa35a85655"
-    };
+      const CACHE_KEY_NINOS = "frdp_cache_ninos_v1";
+      const CACHE_KEY_LOGO = "frdp_cache_logo_v1";
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+      const expedienteForm = document.getElementById("expediente-form");
+      const direccionInput = document.getElementById("direccion");
+      const codigoInput = document.getElementById("codigo_expediente");
+      const estadoCajaInput = document.getElementById("estado_caja");
+      const docIdInput = document.getElementById("doc-id");
+      const formStatus = document.getElementById("form-status");
+      const tbody = document.getElementById("ninos-tbody");
+      const searchInput = document.getElementById("search-input");
+      const totalCount = document.getElementById("total-count");
+      const sectorsCount = document.getElementById("sectors-count");
+      const sectorsSummary = document.getElementById("sectors-summary");
+      const sectorsContainer = document.getElementById("sectors-container");
+      const direccionesDatalist = document.getElementById("direcciones-sugeridas");
 
-    const expedienteForm = document.getElementById("expediente-form");
-    const direccionInput = document.getElementById("direccion");
-    const codigoInput = document.getElementById("codigo_expediente");
-    const docIdInput = document.getElementById("doc-id");
-    const formStatus = document.getElementById("form-status");
-    const tbody = document.getElementById("ninos-tbody");
-    const searchInput = document.getElementById("search-input");
-    const totalCount = document.getElementById("total-count");
-    const sectorsCount = document.getElementById("sectors-count");
-    const sectorsSummary = document.getElementById("sectors-summary");
-    const sectorsContainer = document.getElementById("sectors-container");
-    const direccionesDatalist = document.getElementById("direcciones-sugeridas");
+      const syncBanner = document.getElementById("sync-banner");
+      const syncStatusText = document.getElementById("sync-status-text");
+      const btnRetrySync = document.getElementById("btn-retry-sync");
 
-    const btnViewSectors = document.getElementById("btn-view-sectors");
-    const btnViewTable = document.getElementById("btn-view-table");
-    const sectorsView = document.getElementById("sectors-view");
-    const tableView = document.getElementById("table-view");
+      const countCompletaEl = document.getElementById("count-completa");
+      const countProcesoEl = document.getElementById("count-proceso");
+      const countFaltaEl = document.getElementById("count-falta");
 
-    const fotoInput = document.getElementById("foto_input");
-    const fotoCameraFallback = document.getElementById("foto_camera_fallback");
-    const fotoPreviewWrap = document.getElementById("foto-preview-wrap");
-    const fotoPreview = document.getElementById("foto_preview");
-    const btnClearFoto = document.getElementById("btn-clear-foto");
+      const btnViewSectors = document.getElementById("btn-view-sectors");
+      const btnViewTable = document.getElementById("btn-view-table");
+      const sectorsView = document.getElementById("sectors-view");
+      const tableView = document.getElementById("table-view");
 
-    const cameraBox = document.getElementById("camera-box");
-    const cameraVideo = document.getElementById("camera-video");
+      const fichaOverlay = document.getElementById("ficha-overlay");
+      const fichaContent = document.getElementById("ficha-content");
+      const btnFichaBack = document.getElementById("btn-ficha-back");
+      const btnFichaPrint = document.getElementById("btn-ficha-print");
 
-    const headerLogo = document.getElementById("header-logo");
-    const logoModal = document.getElementById("logo-modal");
-    const logoFileInput = document.getElementById("logo_file_input");
-    const logoModalPreview = document.getElementById("logo_modal_preview");
+      const fotoInput = document.getElementById("foto_input");
+      const fotoCameraFallback = document.getElementById("foto_camera_fallback");
+      const fotoPreviewWrap = document.getElementById("foto-preview-wrap");
+      const fotoPreview = document.getElementById("foto_preview");
+      const btnClearFoto = document.getElementById("btn-clear-foto");
 
-    const siglasPersonalizadas = {
-      "sector norte": "NOR",
-      "norte": "NOR",
-      "sector sur": "SUR",
-      "sur": "SUR",
-      "centro": "CEN",
-      "sector centro": "CEN"
-    };
+      const cameraBox = document.getElementById("camera-box");
+      const cameraVideo = document.getElementById("camera-video");
 
-    let expedientesCache = [];
-    let currentFotoBase64 = "";
-    let currentLogoBase64 = "";
-    let tempLogoBase64 = "";
-    let mediaStream = null;
-    let currentFacingMode = "environment";
-    let activeView = "sectors";
+      const headerLogo = document.getElementById("header-logo");
+      const logoModal = document.getElementById("logo-modal");
+      const logoFileInput = document.getElementById("logo_file_input");
+      const logoModalPreview = document.getElementById("logo_modal_preview");
 
-    function normalizarSector(direccion) {
-      const limpia = String(direccion || "").trim().replace(/\s+/g, " ");
-      if (!limpia) return "Sin dirección / sector";
-      return limpia
-        .toLowerCase()
-        .replace(/(^|\s)\S/g, (letra) => letra.toUpperCase());
-    }
+      const siglasPersonalizadas = {
+        "sector norte": "NOR",
+        "norte": "NOR",
+        "sector sur": "SUR",
+        "sur": "SUR",
+        "centro": "CEN",
+        "sector centro": "CEN"
+      };
 
-    function obtenerSiglasSector(direccion) {
-      const limpia = String(direccion || "").trim().replace(/\s+/g, " ");
-      if (!limpia) return "GEN";
+      let expedientesCache = [];
+      let currentFotoBase64 = "";
+      let currentLogoBase64 = "";
+      let tempLogoBase64 = "";
+      let mediaStream = null;
+      let currentFacingMode = "environment";
+      let activeView = "sectors";
+      let activeCajaFilter = "todos";
+      let fichaAbierta = false;
+      let unsubscribeSnapshot = null;
 
-      const clave = limpia.toLowerCase();
-      if (siglasPersonalizadas[clave]) {
-        return siglasPersonalizadas[clave].toUpperCase();
+      let db = null;
+      let FieldValue = null;
+
+      function setSyncStatus(msg, isError) {
+        syncStatusText.textContent = msg;
+        syncBanner.classList.toggle("error", Boolean(isError));
       }
 
-      const sinAcentos = limpia
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-zA-Z0-9\s]/g, " ")
-        .trim();
-
-      const partes = sinAcentos.split(/\s+/).filter(Boolean);
-      const palabras = partes.filter((p) => /[a-zA-Z]/.test(p));
-      const numeros = partes.filter((p) => /^\d+$/.test(p));
-
-      let siglas = "";
-      if (palabras.length >= 2) {
-        siglas = palabras.map((p) => p[0].toUpperCase()).join("").slice(0, 4);
-      } else if (palabras.length === 1) {
-        siglas = palabras[0].slice(0, 3).toUpperCase();
-      } else {
-        siglas = "SEC";
+      function guardarCacheLocal(lista) {
+        try {
+          const ligera = lista.map(function (n) {
+            const copia = Object.assign({}, n);
+            if (copia.foto && copia.foto.length > 25000) {
+              copia._tieneFoto = true;
+              copia.foto = "";
+            }
+            return copia;
+          });
+          localStorage.setItem(CACHE_KEY_NINOS, JSON.stringify(ligera));
+        } catch (e) {}
       }
 
-      if (numeros.length > 0) {
-        siglas += numeros[numeros.length - 1];
-      }
-
-      return siglas;
-    }
-
-    function generarCodigoPorSector(direccion, excluirDocId = "") {
-      const sectorNormalizado = normalizarSector(direccion);
-      if (sectorNormalizado === "Sin dirección / sector") return "";
-
-      const siglas = obtenerSiglasSector(direccion);
-      const mismosSector = expedientesCache.filter(
-        (item) => item.id !== excluirDocId && normalizarSector(item.direccion) === sectorNormalizado
-      );
-
-      let maxNum = 0;
-      const regex = new RegExp(`^${siglas}[-_]?(\\d+)$`, "i");
-      for (const item of mismosSector) {
-        const match = String(item.codigo_expediente || "").trim().match(regex);
-        if (match) {
-          const n = parseInt(match[1], 10);
-          if (n > maxNum) maxNum = n;
+      function leerCacheLocal() {
+        try {
+          const raw = localStorage.getItem(CACHE_KEY_NINOS);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
         }
       }
 
-      const siguiente = Math.max(maxNum, mismosSector.length) + 1;
-      return `${siglas}-${String(siguiente).padStart(3, "0")}`;
-    }
-
-    // --- TELÉFONOS DE TUTORES Y GRUPO WHATSAPP POR SECTOR ---
-    function formatearTelefonoWhatsApp(telefono, codigoPais = "593") {
-      let digitos = String(telefono || "").replace(/\D/g, "");
-      if (!digitos) return "";
-
-      if (digitos.startsWith("00")) {
-        digitos = digitos.slice(2);
-      }
-      if (!digitos.startsWith(codigoPais)) {
-        if (digitos.startsWith("0")) {
-          digitos = codigoPais + digitos.slice(1);
-        } else if (digitos.length === 9) {
-          digitos = codigoPais + digitos;
+      function aplicarLogoEnUI(base64) {
+        currentLogoBase64 = base64 || "";
+        if (currentLogoBase64) {
+          headerLogo.src = currentLogoBase64;
+          headerLogo.style.display = "block";
+          try { localStorage.setItem(CACHE_KEY_LOGO, currentLogoBase64); } catch (e) {}
         }
       }
-      return digitos;
-    }
 
-    function obtenerTelefonosPorSector(sectorNombre, listaExpedientes) {
-      const telefonos = new Set();
-      for (const n of listaExpedientes) {
-        if (normalizarSector(n.direccion) === sectorNombre) {
-          const telFormateado = formatearTelefonoWhatsApp(n.tutor?.telefono);
-          if (telFormateado) {
-            telefonos.add(`+${telFormateado}`);
+      function initFirebase() {
+        if (!window.firebase) {
+          setSyncStatus("No se pudo cargar la librería de Firebase. Toca Reintentar carga.", true);
+          return false;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        FieldValue = firebase.firestore.FieldValue;
+        return true;
+      }
+
+      function normalizarEstadoCaja(estado) {
+        if (estado === "Completa" || estado === "En proceso" || estado === "Falta caja") {
+          return estado;
+        }
+        return "Falta caja";
+      }
+
+      function claseEstadoCaja(estado) {
+        const e = normalizarEstadoCaja(estado);
+        if (e === "Completa") return "completa";
+        if (e === "En proceso") return "proceso";
+        return "falta";
+      }
+
+      function normalizarSector(direccion) {
+        const limpia = String(direccion || "").trim().replace(/\s+/g, " ");
+        if (!limpia) return "Sin dirección / sector";
+        return limpia.toLowerCase().replace(/(^|\s)\S/g, function (letra) {
+          return letra.toUpperCase();
+        });
+      }
+
+      function obtenerSiglasSector(direccion) {
+        const limpia = String(direccion || "").trim().replace(/\s+/g, " ");
+        if (!limpia) return "GEN";
+        const clave = limpia.toLowerCase();
+        if (siglasPersonalizadas[clave]) return siglasPersonalizadas[clave].toUpperCase();
+
+        const sinAcentos = limpia
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9\s]/g, " ")
+          .trim();
+
+        const partes = sinAcentos.split(/\s+/).filter(Boolean);
+        const palabras = partes.filter(function (p) { return /[a-zA-Z]/.test(p); });
+        const numeros = partes.filter(function (p) { return /^\d+$/.test(p); });
+
+        let siglas = "";
+        if (palabras.length >= 2) {
+          siglas = palabras.map(function (p) { return p[0].toUpperCase(); }).join("").slice(0, 4);
+        } else if (palabras.length === 1) {
+          siglas = palabras[0].slice(0, 3).toUpperCase();
+        } else {
+          siglas = "SEC";
+        }
+        if (numeros.length > 0) siglas += numeros[numeros.length - 1];
+        return siglas;
+      }
+
+      function generarCodigoPorSector(direccion, excluirDocId) {
+        const sectorNormalizado = normalizarSector(direccion);
+        if (sectorNormalizado === "Sin dirección / sector") return "";
+
+        const siglas = obtenerSiglasSector(direccion);
+        const mismosSector = expedientesCache.filter(function (item) {
+          return item.id !== excluirDocId && normalizarSector(item.direccion) === sectorNormalizado;
+        });
+
+        let maxNum = 0;
+        const regex = new RegExp("^" + siglas + "[-_]?(\\d+)$", "i");
+        for (let i = 0; i < mismosSector.length; i++) {
+          const match = String(mismosSector[i].codigo_expediente || "").trim().match(regex);
+          if (match) {
+            const n = parseInt(match[1], 10);
+            if (n > maxNum) maxNum = n;
+          }
+        }
+        const siguiente = Math.max(maxNum, mismosSector.length) + 1;
+        return siglas + "-" + String(siguiente).padStart(3, "0");
+      }
+
+      function formatearTelefonoWhatsApp(telefono, codigoPais) {
+        const cp = codigoPais || "593";
+        let digitos = String(telefono || "").replace(/\D/g, "");
+        if (!digitos) return "";
+        if (digitos.startsWith("00")) digitos = digitos.slice(2);
+        if (!digitos.startsWith(cp)) {
+          if (digitos.startsWith("0")) digitos = cp + digitos.slice(1);
+          else if (digitos.length === 9) digitos = cp + digitos;
+        }
+        return digitos;
+      }
+
+      function construirEnlaceWhatsAppTutor(nino) {
+        const tel = formatearTelefonoWhatsApp(nino.tutor && nino.tutor.telefono);
+        if (!tel) return "";
+        const nombreMenor = ((nino.nombres || "") + " " + (nino.apellidos || "")).trim();
+        const saludoTutor = (nino.tutor && nino.tutor.nombre) ? "Hola " + nino.tutor.nombre : "Hola";
+        const texto = saludoTutor + ", le saludamos de la Fundación Social Rey de Paz respecto al expediente de " + (nombreMenor || "su representado") + ".";
+        return "whatsapp://send?phone=" + encodeURIComponent(tel) + "&text=" + encodeURIComponent(texto);
+      }
+
+      function obtenerTelefonosPorSector(sectorNombre, listaExpedientes) {
+        const telefonos = new Set();
+        for (let i = 0; i < listaExpedientes.length; i++) {
+          const n = listaExpedientes[i];
+          if (normalizarSector(n.direccion) === sectorNombre) {
+            const telFormateado = formatearTelefonoWhatsApp(n.tutor && n.tutor.telefono);
+            if (telFormateado) telefonos.add("+" + telFormateado);
+          }
+        }
+        return Array.from(telefonos);
+      }
+
+      window.prepararGrupoWhatsAppSector = async function (sectorEncoded) {
+        const sectorNombre = decodeURIComponent(sectorEncoded);
+        const telefonos = obtenerTelefonosPorSector(sectorNombre, expedientesCache);
+        if (!telefonos.length) {
+          alert('No hay teléfonos de tutores registrados en el sector "' + sectorNombre + '".');
+          return;
+        }
+        const listaTexto = telefonos.join("\n");
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(listaTexto);
+          }
+        } catch (e) {}
+        const mensaje = encodeURIComponent(
+          "Grupo Fundación Social Rey de Paz - Sector: " + sectorNombre +
+          "\n\nNúmeros de tutores (" + telefonos.length + "):\n" + telefonos.join(", ")
+        );
+        alert(
+          "Sector: " + sectorNombre +
+          "\nTeléfonos encontrados (" + telefonos.length + "):\n\n" + listaTexto +
+          "\n\nSe intentaron copiar al portapapeles. A continuación se abrirá WhatsApp."
+        );
+        window.location.href = "whatsapp://send?text=" + mensaje;
+      };
+
+      window.descargarContactosSectorVCF = function (sectorEncoded) {
+        const sectorNombre = decodeURIComponent(sectorEncoded);
+        const vistos = new Set();
+        const vcards = [];
+
+        for (let i = 0; i < expedientesCache.length; i++) {
+          const n = expedientesCache[i];
+          if (normalizarSector(n.direccion) !== sectorNombre) continue;
+          const telLimpio = formatearTelefonoWhatsApp(n.tutor && n.tutor.telefono);
+          if (!telLimpio || vistos.has(telLimpio)) continue;
+          vistos.add(telLimpio);
+
+          const nombreMenor = ((n.nombres || "") + " " + (n.apellidos || "")).trim();
+          const tutorNombre = n.tutor && n.tutor.nombre;
+          const etiqueta = tutorNombre
+            ? tutorNombre + " (" + (nombreMenor || sectorNombre) + ")"
+            : (nombreMenor || "Tutor") + " - " + sectorNombre;
+
+          vcards.push([
+            "BEGIN:VCARD",
+            "VERSION:3.0",
+            "FN:" + etiqueta.replace(/[\r\n]/g, " "),
+            "TEL;TYPE=CELL:+" + telLimpio,
+            "END:VCARD"
+          ].join("\r\n"));
+        }
+
+        if (!vcards.length) {
+          alert('No hay teléfonos válidos en el sector "' + sectorNombre + '".');
+          return;
+        }
+        const blob = new Blob([vcards.join("\r\n")], { type: "text/vcard;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "contactos-" + obtenerSiglasSector(sectorNombre).toLowerCase() + ".vcf";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
+      window.actualizarEstadoCajaRapido = async function (id, nuevoEstado) {
+        const estadoValido = normalizarEstadoCaja(nuevoEstado);
+        try {
+          if (!db && !initFirebase()) return;
+          await db.collection("ninos").doc(id).update({
+            estado_caja: estadoValido,
+            actualizado_en: FieldValue.serverTimestamp()
+          });
+        } catch (err) {
+          alert("No se pudo actualizar el estado de la caja: " + err.message);
+        }
+      };
+
+      document.querySelectorAll("[data-caja-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeCajaFilter = btn.getAttribute("data-caja-filter");
+          document.querySelectorAll("[data-caja-filter]").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          renderVistas();
+        });
+      });
+
+      direccionInput.addEventListener("input", function () {
+        if (!docIdInput.value) {
+          codigoInput.value = generarCodigoPorSector(direccionInput.value);
+        }
+      });
+
+      function actualizarSugerenciasDireccion() {
+        const setSectores = new Set();
+        for (let i = 0; i < expedientesCache.length; i++) {
+          const s = normalizarSector(expedientesCache[i].direccion);
+          if (s !== "Sin dirección / sector") setSectores.add(s);
+        }
+        const sectoresUnicos = Array.from(setSectores).sort(function (a, b) { return a.localeCompare(b); });
+        direccionesDatalist.innerHTML = sectoresUnicos.map(function (s) {
+          return '<option value="' + escapeHtml(s) + '"></option>';
+        }).join("");
+      }
+
+      btnViewSectors.addEventListener("click", function () {
+        activeView = "sectors";
+        btnViewSectors.classList.add("active");
+        btnViewTable.classList.remove("active");
+        sectorsView.style.display = "block";
+        tableView.style.display = "none";
+        renderVistas();
+      });
+
+      btnViewTable.addEventListener("click", function () {
+        activeView = "table";
+        btnViewTable.classList.add("active");
+        btnViewSectors.classList.remove("active");
+        tableView.style.display = "block";
+        sectorsView.style.display = "none";
+        renderVistas();
+      });
+
+      function resizeSourceToBase64(source, srcWidth, srcHeight, maxSize, quality) {
+        const scale = Math.min((maxSize || 450) / srcWidth, (maxSize || 450) / srcHeight, 1);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(srcWidth * scale);
+        canvas.height = Math.round(srcHeight * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/jpeg", quality || 0.75);
+      }
+
+      function fileToCompressedBase64(file, maxSize, quality) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () { resolve(resizeSourceToBase64(img, img.width, img.height, maxSize, quality)); };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function setFotoPreview(base64) {
+        currentFotoBase64 = base64 || "";
+        if (currentFotoBase64) {
+          fotoPreview.src = currentFotoBase64;
+          fotoPreviewWrap.style.display = "flex";
+          btnClearFoto.style.display = "inline-block";
+        } else {
+          fotoPreview.src = "";
+          fotoPreviewWrap.style.display = "none";
+          btnClearFoto.style.display = "none";
+        }
+      }
+
+      function stopCameraStream() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(function (track) { track.stop(); });
+          mediaStream = null;
+        }
+        cameraVideo.srcObject = null;
+        cameraBox.style.display = "none";
+      }
+
+      async function startCamera(facingMode) {
+        stopCameraStream();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          fotoCameraFallback.click();
+          return;
+        }
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          cameraVideo.srcObject = mediaStream;
+          cameraBox.style.display = "block";
+        } catch (err) {
+          try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            cameraVideo.srcObject = mediaStream;
+            cameraBox.style.display = "block";
+          } catch (err2) {
+            alert("No se pudo abrir la cámara en vivo (" + err2.message + "). Se abrirá el selector del dispositivo.");
+            fotoCameraFallback.click();
           }
         }
       }
-      return [...telefonos];
-    }
 
-    window.prepararGrupoWhatsAppSector = async (sectorEncoded) => {
-      const sectorNombre = decodeURIComponent(sectorEncoded);
-      const telefonos = obtenerTelefonosPorSector(sectorNombre, expedientesCache);
-
-      if (!telefonos.length) {
-        alert(`No hay teléfonos de tutores registrados en el sector "${sectorNombre}".`);
-        return;
-      }
-
-      const listaTexto = telefonos.join("\n");
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(listaTexto);
-        }
-      } catch (e) {
-        // Continúa mostrando la lista y abriendo WhatsApp si el navegador bloquea el portapapeles
-      }
-
-      const mensaje = encodeURIComponent(
-        `Grupo Fundación Social Rey de Paz - Sector: ${sectorNombre}\n\nNúmeros de tutores (${telefonos.length}):\n${telefonos.join(", ")}`
-      );
-      alert(
-        `Sector: ${sectorNombre}\nTeléfonos encontrados (${telefonos.length}):\n\n${listaTexto}\n\nSe intentaron copiar al portapapeles. A continuación se abrirá WhatsApp.`
-      );
-      window.open(`https://wa.me/?text=${mensaje}`, "_blank");
-    };
-
-    direccionInput.addEventListener("input", () => {
-      if (!docIdInput.value) {
-        codigoInput.value = generarCodigoPorSector(direccionInput.value);
-      }
-    });
-
-    function actualizarSugerenciasDireccion() {
-      const sectoresUnicos = [...new Set(
-        expedientesCache
-          .map((n) => normalizarSector(n.direccion))
-          .filter((s) => s !== "Sin dirección / sector")
-      )].sort((a, b) => a.localeCompare(b));
-
-      direccionesDatalist.innerHTML = sectoresUnicos
-        .map((s) => `<option value="${escapeHtml(s)}"></option>`)
-        .join("");
-    }
-
-    btnViewSectors.addEventListener("click", () => {
-      activeView = "sectors";
-      btnViewSectors.classList.add("active");
-      btnViewTable.classList.remove("active");
-      sectorsView.style.display = "block";
-      tableView.style.display = "none";
-      renderVistas();
-    });
-
-    btnViewTable.addEventListener("click", () => {
-      activeView = "table";
-      btnViewTable.classList.add("active");
-      btnViewSectors.classList.remove("active");
-      tableView.style.display = "block";
-      sectorsView.style.display = "none";
-      renderVistas();
-    });
-
-    function resizeSourceToBase64(source, srcWidth, srcHeight, maxSize = 450, quality = 0.75) {
-      const scale = Math.min(maxSize / srcWidth, maxSize / srcHeight, 1);
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(srcWidth * scale);
-      canvas.height = Math.round(srcHeight * scale);
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", quality);
-    }
-
-    function fileToCompressedBase64(file, maxSize = 450, quality = 0.75) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => resolve(resizeSourceToBase64(img, img.width, img.height, maxSize, quality));
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+      document.getElementById("btn-open-camera").addEventListener("click", function () { startCamera(currentFacingMode); });
+      document.getElementById("btn-switch-camera").addEventListener("click", function () {
+        currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+        startCamera(currentFacingMode);
       });
-    }
+      document.getElementById("btn-capture-photo").addEventListener("click", function () {
+        if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
+        const captured = resizeSourceToBase64(cameraVideo, cameraVideo.videoWidth, cameraVideo.videoHeight, 450, 0.78);
+        setFotoPreview(captured);
+        stopCameraStream();
+      });
+      document.getElementById("btn-close-camera").addEventListener("click", stopCameraStream);
+      document.getElementById("btn-choose-file").addEventListener("click", function () { stopCameraStream(); fotoInput.click(); });
 
-    function setFotoPreview(base64) {
-      currentFotoBase64 = base64 || "";
-      if (currentFotoBase64) {
-        fotoPreview.src = currentFotoBase64;
-        fotoPreviewWrap.style.display = "flex";
-        btnClearFoto.style.display = "inline-block";
-      } else {
-        fotoPreview.src = "";
-        fotoPreviewWrap.style.display = "none";
-        btnClearFoto.style.display = "none";
-      }
-    }
+      fotoInput.addEventListener("change", async function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        setFotoPreview(await fileToCompressedBase64(file, 450, 0.75));
+        fotoInput.value = "";
+      });
+      fotoCameraFallback.addEventListener("change", async function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        setFotoPreview(await fileToCompressedBase64(file, 450, 0.75));
+        fotoCameraFallback.value = "";
+      });
+      btnClearFoto.addEventListener("click", function () { stopCameraStream(); setFotoPreview(""); });
 
-    // --- CÁMARA EN VIVO ---
-    function stopCameraStream() {
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((track) => track.stop());
-        mediaStream = null;
-      }
-      cameraVideo.srcObject = null;
-      cameraBox.style.display = "none";
-    }
-
-    async function startCamera(facingMode = "environment") {
-      stopCameraStream();
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        fotoCameraFallback.click();
-        return;
-      }
-
-      try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        cameraVideo.srcObject = mediaStream;
-        cameraBox.style.display = "block";
-      } catch (err) {
+      async function cargarLogoFundacion() {
         try {
-          mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-          cameraVideo.srcObject = mediaStream;
-          cameraBox.style.display = "block";
-        } catch (err2) {
-          alert("No se pudo abrir la cámara en vivo (" + err2.message + "). Se abrirá el selector del dispositivo.");
-          fotoCameraFallback.click();
-        }
+          const cachedLogo = localStorage.getItem(CACHE_KEY_LOGO);
+          if (cachedLogo) aplicarLogoEnUI(cachedLogo);
+        } catch (e) {}
+
+        try {
+          if (!db && !initFirebase()) return;
+          const snap = await db.collection("configuracion").doc("general").get();
+          if (snap.exists && snap.data().logo_fundacion) {
+            aplicarLogoEnUI(snap.data().logo_fundacion);
+          }
+        } catch (e) {}
       }
-    }
 
-    document.getElementById("btn-open-camera").addEventListener("click", () => startCamera(currentFacingMode));
-    document.getElementById("btn-switch-camera").addEventListener("click", () => {
-      currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
-      startCamera(currentFacingMode);
-    });
-    document.getElementById("btn-capture-photo").addEventListener("click", () => {
-      if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
-      const captured = resizeSourceToBase64(cameraVideo, cameraVideo.videoWidth, cameraVideo.videoHeight, 450, 0.78);
-      setFotoPreview(captured);
-      stopCameraStream();
-    });
-    document.getElementById("btn-close-camera").addEventListener("click", stopCameraStream);
-
-    document.getElementById("btn-choose-file").addEventListener("click", () => {
-      stopCameraStream();
-      fotoInput.click();
-    });
-
-    fotoInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const base64 = await fileToCompressedBase64(file, 450, 0.75);
-      setFotoPreview(base64);
-      fotoInput.value = "";
-    });
-
-    fotoCameraFallback.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const base64 = await fileToCompressedBase64(file, 450, 0.75);
-      setFotoPreview(base64);
-      fotoCameraFallback.value = "";
-    });
-
-    btnClearFoto.addEventListener("click", () => {
-      stopCameraStream();
-      setFotoPreview("");
-    });
-
-    // --- LOGO DE LA FUNDACIÓN ---
-    async function cargarLogoFundacion() {
-      try {
-        const ref = doc(db, "configuracion", "general");
-        const snap = await getDoc(ref);
-        if (snap.exists() && snap.data().logo_fundacion) {
-          currentLogoBase64 = snap.data().logo_fundacion;
-          headerLogo.src = currentLogoBase64;
-          headerLogo.style.display = "block";
+      document.getElementById("btn-open-logo").addEventListener("click", function () {
+        tempLogoBase64 = currentLogoBase64 || "";
+        if (tempLogoBase64) {
+          logoModalPreview.src = tempLogoBase64;
+          logoModalPreview.style.display = "block";
+        } else {
+          logoModalPreview.style.display = "none";
         }
-      } catch (e) {
-        console.error(e);
-      }
-    }
+        logoModal.style.display = "flex";
+      });
 
-    document.getElementById("btn-open-logo").addEventListener("click", () => {
-      tempLogoBase64 = currentLogoBase64 || "";
-      if (tempLogoBase64) {
+      document.getElementById("btn-close-logo").addEventListener("click", function () {
+        logoModal.style.display = "none";
+        logoFileInput.value = "";
+      });
+
+      logoFileInput.addEventListener("change", async function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        tempLogoBase64 = await fileToCompressedBase64(file, 360, 0.85);
         logoModalPreview.src = tempLogoBase64;
         logoModalPreview.style.display = "block";
-      } else {
-        logoModalPreview.style.display = "none";
-      }
-      logoModal.style.display = "flex";
-    });
+      });
 
-    document.getElementById("btn-close-logo").addEventListener("click", () => {
-      logoModal.style.display = "none";
-      logoFileInput.value = "";
-    });
+      document.getElementById("btn-save-logo").addEventListener("click", async function () {
+        if (!tempLogoBase64) return;
+        if (!db && !initFirebase()) return;
+        await db.collection("configuracion").doc("general").set({
+          logo_fundacion: tempLogoBase64,
+          actualizado_en: FieldValue.serverTimestamp()
+        }, { merge: true });
+        aplicarLogoEnUI(tempLogoBase64);
+        logoModal.style.display = "none";
+      });
 
-    logoFileInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      tempLogoBase64 = await fileToCompressedBase64(file, 320, 0.85);
-      logoModalPreview.src = tempLogoBase64;
-      logoModalPreview.style.display = "block";
-    });
-
-    document.getElementById("btn-save-logo").addEventListener("click", async () => {
-      if (!tempLogoBase64) return;
-      await setDoc(doc(db, "configuracion", "general"), {
-        logo_fundacion: tempLogoBase64,
-        actualizado_en: serverTimestamp()
-      }, { merge: true });
-      currentLogoBase64 = tempLogoBase64;
-      headerLogo.src = currentLogoBase64;
-      headerLogo.style.display = "block";
-      logoModal.style.display = "none";
-    });
-
-    // --- EXPEDIENTES ---
-    function escucharExpedientes() {
-      const ninosRef = collection(db, "ninos");
-      onSnapshot(ninosRef, (snapshot) => {
-        expedientesCache = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-        expedientesCache.sort((a, b) =>
-          String(a.codigo_expediente || "").localeCompare(String(b.codigo_expediente || ""))
-        );
+      function procesarSnapshotDocs(docs) {
+        const lista = docs.map(function (d) {
+          return Object.assign({ id: d.id }, d.data());
+        });
+        lista.sort(function (a, b) {
+          return String(a.codigo_expediente || "").localeCompare(String(b.codigo_expediente || ""));
+        });
+        expedientesCache = lista;
+        guardarCacheLocal(lista);
         actualizarSugerenciasDireccion();
         if (!docIdInput.value && direccionInput.value.trim()) {
           codigoInput.value = generarCodigoPorSector(direccionInput.value);
         }
         renderVistas();
-      }, (err) => {
-        sectorsContainer.innerHTML = `<p>Error al cargar datos: ${escapeHtml(err.message)}</p>`;
-        tbody.innerHTML = `<tr><td colspan="6">Error al cargar datos: ${escapeHtml(err.message)}</td></tr>`;
-      });
-    }
+        setSyncStatus("Sincronizado con la nube (" + lista.length + " expedientes)", false);
+      }
 
-    function obtenerFiltrados() {
-      const q = (searchInput.value || "").toLowerCase().trim();
-      return expedientesCache.filter((item) => {
-        const texto = [
-          item.codigo_expediente,
-          item.nombres,
-          item.apellidos,
-          item.direccion,
-          normalizarSector(item.direccion),
-          item.anio_escolar,
-          item.tutor?.nombre,
-          item.tutor?.cedula
-        ].join(" ").toLowerCase();
-        return texto.includes(q);
-      });
-    }
-
-    function renderVistas() {
-      const filtrados = obtenerFiltrados();
-      totalCount.textContent = filtrados.length;
-
-      const gruposMap = new Map();
-      for (const n of filtrados) {
-        const sector = normalizarSector(n.direccion);
-        if (!gruposMap.has(sector)) {
-          gruposMap.set(sector, []);
+      async function forzarCargaDirecta() {
+        setSyncStatus("Consultando expedientes en Firestore...", false);
+        if (!initFirebase()) return;
+        try {
+          const snap = await db.collection("ninos").get();
+          procesarSnapshotDocs(snap.docs);
+        } catch (err) {
+          setSyncStatus("Error de conexión al cargar: " + err.message, true);
+          if (!expedientesCache.length) {
+            sectorsContainer.innerHTML = '<p style="color:#991b1b;">No se pudieron cargar los expedientes: ' + escapeHtml(err.message) + '</p>';
+            tbody.innerHTML = '<tr><td colspan="6">Error al cargar datos: ' + escapeHtml(err.message) + '</td></tr>';
+          }
         }
-        gruposMap.get(sector).push(n);
       }
 
-      const gruposOrdenados = [...gruposMap.entries()].sort((a, b) => {
-        if (a[0] === "Sin dirección / sector") return 1;
-        if (b[0] === "Sin dirección / sector") return -1;
-        return a[0].localeCompare(b[0]);
+      function iniciarSincronizacion() {
+        const cached = leerCacheLocal();
+        if (cached.length) {
+          expedientesCache = cached;
+          actualizarSugerenciasDireccion();
+          renderVistas();
+          setSyncStatus("Mostrando copia local mientras conecta con la nube...", false);
+        }
+
+        if (!initFirebase()) return;
+
+        if (typeof unsubscribeSnapshot === "function") {
+          unsubscribeSnapshot();
+        }
+
+        unsubscribeSnapshot = db.collection("ninos").onSnapshot(
+          function (snapshot) {
+            procesarSnapshotDocs(snapshot.docs);
+          },
+          function (err) {
+            setSyncStatus("Aviso de sincronización: " + err.message, true);
+            forzarCargaDirecta();
+          }
+        );
+
+        // Respaldo de seguridad si en 5 segundos el WebView aún no recibe respuesta
+        setTimeout(function () {
+          if (!expedientesCache.length) {
+            forzarCargaDirecta();
+          }
+        }, 5000);
+      }
+
+      btnRetrySync.addEventListener("click", function () {
+        iniciarSincronizacion();
+        forzarCargaDirecta();
       });
 
-      sectorsCount.textContent = gruposOrdenados.length;
-
-      if (!filtrados.length) {
-        sectorsSummary.innerHTML = "";
-        sectorsContainer.innerHTML = `<p style="color:var(--muted);">No hay expedientes para mostrar.</p>`;
-        tbody.innerHTML = `<tr><td colspan="6">No hay expedientes para mostrar.</td></tr>`;
-        return;
+      function actualizarContadoresCajas(baseLista) {
+        let completas = 0, enProceso = 0, faltan = 0;
+        for (let i = 0; i < baseLista.length; i++) {
+          const estado = normalizarEstadoCaja(baseLista[i].estado_caja);
+          if (estado === "Completa") completas++;
+          else if (estado === "En proceso") enProceso++;
+          else faltan++;
+        }
+        countCompletaEl.textContent = completas;
+        countProcesoEl.textContent = enProceso;
+        countFaltaEl.textContent = faltan;
       }
 
-      sectorsSummary.innerHTML = gruposOrdenados
-        .map(([sector, lista]) =>
-          `<span class="sector-pill">${escapeHtml(sector)} (${escapeHtml(obtenerSiglasSector(sector))}): <strong>${lista.length}</strong> ${lista.length === 1 ? "niño" : "niños"}</span>`
-        )
-        .join("");
+      function obtenerFiltrados() {
+        const q = (searchInput.value || "").toLowerCase().trim();
+        const filtradosTexto = expedientesCache.filter(function (item) {
+          const estado = normalizarEstadoCaja(item.estado_caja);
+          const texto = [
+            item.codigo_expediente,
+            item.nombres,
+            item.apellidos,
+            item.direccion,
+            normalizarSector(item.direccion),
+            item.anio_escolar,
+            estado,
+            item.tutor && item.tutor.nombre,
+            item.tutor && item.tutor.telefono,
+            item.tutor && item.tutor.cedula
+          ].join(" ").toLowerCase();
+          return texto.includes(q);
+        });
 
-      sectorsContainer.innerHTML = gruposOrdenados.map(([sector, lista]) => {
-        const totalTelefonos = obtenerTelefonosPorSector(sector, expedientesCache).length;
-        return `
-          <div class="sector-group">
-            <div class="sector-header">
-              <span class="sector-title">${escapeHtml(sector)} · <small style="color:var(--muted);">Sigla: ${escapeHtml(obtenerSiglasSector(sector))}</small></span>
-              <div class="sector-header-right">
-                <button type="button" class="btn-success btn-sm" onclick="window.prepararGrupoWhatsAppSector('${encodeURIComponent(sector)}')">
-                  Grupo WhatsApp (${totalTelefonos})
-                </button>
-                <span class="sector-count">${lista.length} ${lista.length === 1 ? "niño registrado" : "niños registrados"}</span>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Foto</th>
-                    <th>Código</th>
-                    <th>Menor</th>
-                    <th>Curso</th>
-                    <th>Tutor</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${lista.map((n) => filaNinoHtml(n, false)).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }).join("");
+        actualizarContadoresCajas(filtradosTexto);
 
-      tbody.innerHTML = filtrados.map((n) => filaNinoHtml(n, true)).join("");
-    }
+        if (activeCajaFilter === "todos") return filtradosTexto;
+        return filtradosTexto.filter(function (item) {
+          return normalizarEstadoCaja(item.estado_caja) === activeCajaFilter;
+        });
+      }
 
-    function filaNinoHtml(n, incluirDireccion) {
-      const cuartaColumna = incluirDireccion
-        ? escapeHtml(normalizarSector(n.direccion))
-        : escapeHtml(n.anio_escolar || "—");
+      function renderVistas() {
+        const filtrados = obtenerFiltrados();
+        totalCount.textContent = filtrados.length;
 
-      return `
-        <tr>
-          <td>
-            ${n.foto
-              ? `<img class="avatar" src="${n.foto}" alt="Foto" />`
-              : `<div class="avatar" style="background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:0.7rem;">N/A</div>`
-            }
-          </td>
-          <td><strong>${escapeHtml(n.codigo_expediente || "")}</strong></td>
-          <td>${escapeHtml(`${n.nombres || ""} ${n.apellidos || ""}`.trim())}</td>
-          <td>${cuartaColumna}</td>
-          <td>${escapeHtml(n.tutor?.nombre || "")}</td>
-          <td class="actions-cell">
-            <button type="button" class="btn-secondary btn-sm" onclick="window.editarExpediente('${n.id}')">Editar</button>
-            <button type="button" class="btn-primary btn-sm" onclick="window.imprimirFicha('${n.id}')">Ficha</button>
-            <button type="button" class="btn-danger btn-sm" onclick="window.borrarExpediente('${n.id}')">Borrar</button>
-          </td>
-        </tr>
-      `;
-    }
+        const gruposMap = new Map();
+        for (let i = 0; i < filtrados.length; i++) {
+          const n = filtrados[i];
+          const sector = normalizarSector(n.direccion);
+          if (!gruposMap.has(sector)) gruposMap.set(sector, []);
+          gruposMap.get(sector).push(n);
+        }
 
-    searchInput.addEventListener("input", renderVistas);
+        const gruposOrdenados = Array.from(gruposMap.entries()).sort(function (a, b) {
+          if (a[0] === "Sin dirección / sector") return 1;
+          if (b[0] === "Sin dirección / sector") return -1;
+          return a[0].localeCompare(b[0]);
+        });
 
-    function limpiarFormulario() {
-      stopCameraStream();
-      expedienteForm.reset();
-      docIdInput.value = "";
-      codigoInput.value = "";
-      document.getElementById("anio_registro").value = new Date().getFullYear();
-      document.getElementById("form-title").textContent = "Nuevo Expediente";
-      setFotoPreview("");
-      formStatus.textContent = "";
-    }
+        sectorsCount.textContent = gruposOrdenados.length;
 
-    document.getElementById("btn-cancel-edit").addEventListener("click", limpiarFormulario);
+        if (!filtrados.length) {
+          sectorsSummary.innerHTML = "";
+          sectorsContainer.innerHTML = '<p style="color:var(--muted);">No hay expedientes para el filtro seleccionado.</p>';
+          tbody.innerHTML = '<tr><td colspan="6">No hay expedientes para el filtro seleccionado.</td></tr>';
+          return;
+        }
 
-    expedienteForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      stopCameraStream();
-      formStatus.textContent = "Guardando en Firestore...";
+        sectorsSummary.innerHTML = gruposOrdenados.map(function (entry) {
+          const sector = entry[0];
+          const lista = entry[1];
+          return '<span class="sector-pill">' + escapeHtml(sector) + ' (' + escapeHtml(obtenerSiglasSector(sector)) + '): <strong>' + lista.length + '</strong> ' + (lista.length === 1 ? "niño" : "niños") + '</span>';
+        }).join("");
 
-      const docId = docIdInput.value;
-      const direccionValor = direccionInput.value.trim();
-      const codigoFinal = codigoInput.value.trim() || generarCodigoPorSector(direccionValor, docId);
+        sectorsContainer.innerHTML = gruposOrdenados.map(function (entry) {
+          const sector = entry[0];
+          const lista = entry[1];
+          const listaCompletaSector = expedientesCache.filter(function (item) {
+            return normalizarSector(item.direccion) === sector;
+          });
+          const totalTelefonos = obtenerTelefonosPorSector(sector, listaCompletaSector).length;
+          const secComp = listaCompletaSector.filter(function (x) { return normalizarEstadoCaja(x.estado_caja) === "Completa"; }).length;
+          const secProc = listaCompletaSector.filter(function (x) { return normalizarEstadoCaja(x.estado_caja) === "En proceso"; }).length;
+          const secFalt = listaCompletaSector.filter(function (x) { return normalizarEstadoCaja(x.estado_caja) === "Falta caja"; }).length;
+          const sectorEncoded = encodeURIComponent(sector);
 
-      const payload = {
-        codigo_expediente: codigoFinal,
-        anio_registro: Number(document.getElementById("anio_registro").value) || new Date().getFullYear(),
-        nombres: document.getElementById("nombres").value.trim(),
-        apellidos: document.getElementById("apellidos").value.trim(),
-        fecha_nacimiento: document.getElementById("fecha_nacimiento").value,
-        genero: document.getElementById("genero").value,
-        anio_escolar: document.getElementById("anio_escolar").value.trim(),
-        condicion_economica: document.getElementById("condicion_economica").value.trim(),
-        discapacidad: document.getElementById("discapacidad").value.trim(),
-        enfermedad: document.getElementById("enfermedad").value.trim(),
-        direccion: direccionValor,
-        foto: currentFotoBase64 || "",
-        tutor: {
-          nombre: document.getElementById("tutor_nombre").value.trim(),
-          parentesco: document.getElementById("tutor_parentesco").value.trim(),
-          telefono: document.getElementById("tutor_telefono").value.trim(),
-          cedula: document.getElementById("tutor_cedula").value.trim()
-        },
-        actualizado_en: serverTimestamp()
+          return (
+            '<div class="sector-group">' +
+              '<div class="sector-header">' +
+                '<div>' +
+                  '<span class="sector-title">' + escapeHtml(sector) + ' · <small style="color:var(--muted);">Sigla: ' + escapeHtml(obtenerSiglasSector(sector)) + '</small></span>' +
+                  '<div class="sector-substats">Completas: <strong>' + secComp + '</strong> · En proceso: <strong>' + secProc + '</strong> · Falta caja: <strong>' + secFalt + '</strong></div>' +
+                '</div>' +
+                '<div class="sector-header-right">' +
+                  '<button type="button" class="btn-outline btn-sm" onclick="window.descargarContactosSectorVCF(\'' + sectorEncoded + '\')">Contactos .VCF (' + totalTelefonos + ')</button>' +
+                  '<button type="button" class="btn-success btn-sm" onclick="window.prepararGrupoWhatsAppSector(\'' + sectorEncoded + '\')">Lista WhatsApp (' + totalTelefonos + ')</button>' +
+                  '<span class="sector-count">' + lista.length + ' ' + (lista.length === 1 ? "niño" : "niños") + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="table-wrap">' +
+                '<table>' +
+                  '<thead><tr><th>Foto</th><th>Código</th><th>Menor</th><th>Caja Navideña</th><th>Tutor</th><th>Acciones</th></tr></thead>' +
+                  '<tbody>' + lista.map(function (n) { return filaNinoHtml(n, false); }).join("") + '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        tbody.innerHTML = filtrados.map(function (n) { return filaNinoHtml(n, true); }).join("");
+      }
+
+      function selectorCajaHtml(n) {
+        const estadoActual = normalizarEstadoCaja(n.estado_caja);
+        const clase = claseEstadoCaja(estadoActual);
+        return (
+          '<select class="caja-select-inline ' + clase + '" onchange="window.actualizarEstadoCajaRapido(\'' + n.id + '\', this.value)">' +
+            '<option value="Falta caja"' + (estadoActual === "Falta caja" ? " selected" : "") + '>Falta caja</option>' +
+            '<option value="En proceso"' + (estadoActual === "En proceso" ? " selected" : "") + '>En proceso</option>' +
+            '<option value="Completa"' + (estadoActual === "Completa" ? " selected" : "") + '>Completa</option>' +
+          '</select>'
+        );
+      }
+
+      function botonWhatsAppTutorHtml(n) {
+        const href = construirEnlaceWhatsAppTutor(n);
+        if (!href) {
+          return '<span class="btn-link btn-disabled btn-sm" title="Sin teléfono de tutor">Sin tel.</span>';
+        }
+        return '<a class="btn-link btn-success btn-sm" href="' + escapeHtml(href) + '">WhatsApp</a>';
+      }
+
+      function filaNinoHtml(n, incluirDireccion) {
+        const quintaColumna = incluirDireccion
+          ? escapeHtml(normalizarSector(n.direccion))
+          : escapeHtml((n.tutor && n.tutor.nombre) || "—");
+        const nombreCompleto = ((n.nombres || "") + " " + (n.apellidos || "")).trim();
+
+        return (
+          '<tr>' +
+            '<td>' + (n.foto
+              ? '<img class="avatar" src="' + n.foto + '" alt="Foto" />'
+              : '<div class="avatar" style="background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:0.7rem;">N/A</div>'
+            ) + '</td>' +
+            '<td><strong>' + escapeHtml(n.codigo_expediente || "") + '</strong></td>' +
+            '<td>' + escapeHtml(nombreCompleto) + '</td>' +
+            '<td>' + selectorCajaHtml(n) + '</td>' +
+            '<td>' + quintaColumna + '</td>' +
+            '<td class="actions-cell">' +
+              botonWhatsAppTutorHtml(n) +
+              '<button type="button" class="btn-secondary btn-sm" onclick="window.editarExpediente(\'' + n.id + '\')">Editar</button>' +
+              '<button type="button" class="btn-primary btn-sm" onclick="window.imprimirFicha(\'' + n.id + '\')">Ficha</button>' +
+              '<button type="button" class="btn-danger btn-sm" onclick="window.borrarExpediente(\'' + n.id + '\')">Borrar</button>' +
+            '</td>' +
+          '</tr>'
+        );
+      }
+
+      searchInput.addEventListener("input", renderVistas);
+
+      function limpiarFormulario() {
+        stopCameraStream();
+        expedienteForm.reset();
+        docIdInput.value = "";
+        codigoInput.value = "";
+        estadoCajaInput.value = "Falta caja";
+        document.getElementById("anio_registro").value = new Date().getFullYear();
+        document.getElementById("form-title").textContent = "Nuevo Expediente";
+        setFotoPreview("");
+        formStatus.textContent = "";
+      }
+
+      document.getElementById("btn-cancel-edit").addEventListener("click", limpiarFormulario);
+
+      expedienteForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        stopCameraStream();
+        if (!db && !initFirebase()) return;
+        formStatus.textContent = "Guardando en Firestore...";
+
+        const docId = docIdInput.value;
+        const direccionValor = direccionInput.value.trim();
+        const codigoFinal = codigoInput.value.trim() || generarCodigoPorSector(direccionValor, docId);
+
+        const payload = {
+          codigo_expediente: codigoFinal,
+          anio_registro: Number(document.getElementById("anio_registro").value) || new Date().getFullYear(),
+          nombres: document.getElementById("nombres").value.trim(),
+          apellidos: document.getElementById("apellidos").value.trim(),
+          fecha_nacimiento: document.getElementById("fecha_nacimiento").value,
+          genero: document.getElementById("genero").value,
+          anio_escolar: document.getElementById("anio_escolar").value.trim(),
+          estado_caja: normalizarEstadoCaja(estadoCajaInput.value),
+          condicion_economica: document.getElementById("condicion_economica").value.trim(),
+          discapacidad: document.getElementById("discapacidad").value.trim(),
+          enfermedad: document.getElementById("enfermedad").value.trim(),
+          direccion: direccionValor,
+          foto: currentFotoBase64 || "",
+          tutor: {
+            nombre: document.getElementById("tutor_nombre").value.trim(),
+            parentesco: document.getElementById("tutor_parentesco").value.trim(),
+            telefono: document.getElementById("tutor_telefono").value.trim(),
+            cedula: document.getElementById("tutor_cedula").value.trim()
+          },
+          actualizado_en: FieldValue.serverTimestamp()
+        };
+
+        try {
+          if (docId) {
+            await db.collection("ninos").doc(docId).update(payload);
+            formStatus.textContent = "Expediente actualizado correctamente.";
+          } else {
+            payload.creado_en = FieldValue.serverTimestamp();
+            await db.collection("ninos").add(payload);
+            formStatus.textContent = "Expediente guardado en la nube.";
+          }
+          limpiarFormulario();
+        } catch (err) {
+          formStatus.textContent = "Error al guardar: " + err.message;
+        }
+      });
+
+      window.editarExpediente = async function (id) {
+        stopCameraStream();
+        let n = expedientesCache.find(function (item) { return item.id === id; });
+        if (!n) return;
+
+        if (!n.foto && n._tieneFoto && db) {
+          try {
+            const snap = await db.collection("ninos").doc(id).get();
+            if (snap.exists) n = Object.assign({ id: snap.id }, snap.data());
+          } catch (e) {}
+        }
+
+        docIdInput.value = n.id;
+        document.getElementById("form-title").textContent = "Editar Expediente";
+        codigoInput.value = n.codigo_expediente || "";
+        document.getElementById("anio_registro").value = n.anio_registro || "";
+        document.getElementById("nombres").value = n.nombres || "";
+        document.getElementById("apellidos").value = n.apellidos || "";
+        document.getElementById("fecha_nacimiento").value = n.fecha_nacimiento || "";
+        document.getElementById("genero").value = n.genero || "";
+        document.getElementById("anio_escolar").value = n.anio_escolar || "";
+        estadoCajaInput.value = normalizarEstadoCaja(n.estado_caja);
+        document.getElementById("condicion_economica").value = n.condicion_economica || "";
+        document.getElementById("discapacidad").value = n.discapacidad || "";
+        document.getElementById("enfermedad").value = n.enfermedad || "";
+        direccionInput.value = n.direccion || "";
+        document.getElementById("tutor_nombre").value = (n.tutor && n.tutor.nombre) || "";
+        document.getElementById("tutor_parentesco").value = (n.tutor && n.tutor.parentesco) || "";
+        document.getElementById("tutor_telefono").value = (n.tutor && n.tutor.telefono) || "";
+        document.getElementById("tutor_cedula").value = (n.tutor && n.tutor.cedula) || "";
+
+        setFotoPreview(n.foto || "");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       };
 
-      try {
-        if (docId) {
-          await updateDoc(doc(db, "ninos", docId), payload);
-          formStatus.textContent = "Expediente actualizado correctamente.";
-        } else {
-          payload.creado_en = serverTimestamp();
-          await addDoc(collection(db, "ninos"), payload);
-          formStatus.textContent = "Expediente guardado en la nube.";
+      window.borrarExpediente = async function (id) {
+        if (!confirm("¿Seguro que deseas eliminar este expediente?")) return;
+        if (!db && !initFirebase()) return;
+        await db.collection("ninos").doc(id).delete();
+      };
+
+      function cerrarFichaInterna(desdePopState) {
+        if (!fichaAbierta) return;
+        fichaAbierta = false;
+        fichaOverlay.style.display = "none";
+        fichaOverlay.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (!desdePopState && window.history.state && window.history.state.fichaAbierta) {
+          window.history.back();
         }
-        limpiarFormulario();
-      } catch (err) {
-        formStatus.textContent = "Error al guardar: " + err.message;
       }
-    });
 
-    window.editarExpediente = (id) => {
-      stopCameraStream();
-      const n = expedientesCache.find((item) => item.id === id);
-      if (!n) return;
-      docIdInput.value = n.id;
-      document.getElementById("form-title").textContent = "Editar Expediente";
-      codigoInput.value = n.codigo_expediente || "";
-      document.getElementById("anio_registro").value = n.anio_registro || "";
-      document.getElementById("nombres").value = n.nombres || "";
-      document.getElementById("apellidos").value = n.apellidos || "";
-      document.getElementById("fecha_nacimiento").value = n.fecha_nacimiento || "";
-      document.getElementById("genero").value = n.genero || "";
-      document.getElementById("anio_escolar").value = n.anio_escolar || "";
-      document.getElementById("condicion_economica").value = n.condicion_economica || "";
-      document.getElementById("discapacidad").value = n.discapacidad || "";
-      document.getElementById("enfermedad").value = n.enfermedad || "";
-      direccionInput.value = n.direccion || "";
-      document.getElementById("tutor_nombre").value = n.tutor?.nombre || "";
-      document.getElementById("tutor_parentesco").value = n.tutor?.parentesco || "";
-      document.getElementById("tutor_telefono").value = n.tutor?.telefono || "";
-      document.getElementById("tutor_cedula").value = n.tutor?.cedula || "";
+      btnFichaBack.addEventListener("click", function () { cerrarFichaInterna(false); });
+      btnFichaPrint.addEventListener("click", function () { window.print(); });
+      window.addEventListener("popstate", function () { if (fichaAbierta) cerrarFichaInterna(true); });
 
-      setFotoPreview(n.foto || "");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
+      window.imprimirFicha = async function (id) {
+        let n = expedientesCache.find(function (item) { return item.id === id; });
+        if (!n) return;
 
-    window.borrarExpediente = async (id) => {
-      if (!confirm("¿Seguro que deseas eliminar este expediente?")) return;
-      await deleteDoc(doc(db, "ninos", id));
-    };
+        if (!n.foto && n._tieneFoto && db) {
+          try {
+            const snap = await db.collection("ninos").doc(id).get();
+            if (snap.exists) n = Object.assign({ id: snap.id }, snap.data());
+          } catch (e) {}
+        }
 
-    // --- FICHA PROFESIONAL CON LOGO DE LA FUNDACIÓN ---
-    window.imprimirFicha = (id) => {
-      const n = expedientesCache.find((item) => item.id === id);
-      if (!n) return;
+        const logoSrc = currentLogoBase64 || headerLogo.src || "";
+        const fechaEmision = new Date().toLocaleDateString("es-EC", {
+          year: "numeric", month: "long", day: "numeric"
+        });
+        const nombreCompleto = ((n.nombres || "") + " " + (n.apellidos || "")).trim() || "Sin nombre";
+        const estadoCaja = normalizarEstadoCaja(n.estado_caja);
+        const waHref = construirEnlaceWhatsAppTutor(n);
 
-      const logoSrc = currentLogoBase64 || headerLogo.src || "";
-      const fechaEmision = new Date().toLocaleDateString("es-EC", {
-        year: "numeric", month: "long", day: "numeric"
-      });
-      const nombreCompleto = `${n.nombres || ""} ${n.apellidos || ""}`.trim() || "Sin nombre";
+        fichaContent.innerHTML =
+          '<div class="ficha-page">' +
+            '<div class="ficha-header">' +
+              '<div class="ficha-brand">' +
+                (logoSrc
+                  ? '<img class="ficha-logo" src="' + logoSrc + '" alt="Logo Fundación" />'
+                  : '<div class="ficha-logo-placeholder">Sin Logo</div>'
+                ) +
+                '<div>' +
+                  '<h1 class="ficha-org-name">Fundación Social Rey de Paz</h1>' +
+                  '<p class="ficha-org-sub">Ficha de Registro e Información Integral del Menor</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="ficha-code-box">' +
+                '<div class="ficha-code-label">Código Expediente</div>' +
+                '<div class="ficha-code-val">' + escapeHtml(n.codigo_expediente || "S/C") + '</div>' +
+                '<div class="ficha-year">Año: ' + escapeHtml(String(n.anio_registro || "")) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ficha-body">' +
+              '<div class="perfil-top">' +
+                (n.foto
+                  ? '<img class="menor-foto" src="' + n.foto + '" alt="Foto del menor" />'
+                  : '<div class="menor-foto-vacia">Sin fotografía registrada</div>'
+                ) +
+                '<div>' +
+                  '<h2 class="menor-nombre">' + escapeHtml(nombreCompleto) + '</h2>' +
+                  '<div class="badges">' +
+                    '<span class="badge">Caja navideña: ' + escapeHtml(estadoCaja) + '</span>' +
+                    (n.anio_escolar ? '<span class="badge">Curso: ' + escapeHtml(n.anio_escolar) + '</span>' : '') +
+                    (n.genero ? '<span class="badge">Género: ' + escapeHtml(n.genero) + '</span>' : '') +
+                    (n.fecha_nacimiento ? '<span class="badge">Nac.: ' + escapeHtml(n.fecha_nacimiento) + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="section-title">Datos Generales y Condición del Menor</div>' +
+              '<div class="datos-grid">' +
+                '<div class="dato-item"><span class="dato-label">Estado de caja navideña</span><span class="dato-valor">' + escapeHtml(estadoCaja) + '</span></div>' +
+                '<div class="dato-item"><span class="dato-label">Condición económica</span><span class="dato-valor">' + escapeHtml(n.condicion_economica || "No especificada") + '</span></div>' +
+                '<div class="dato-item"><span class="dato-label">Año escolar</span><span class="dato-valor">' + escapeHtml(n.anio_escolar || "No especificado") + '</span></div>' +
+                '<div class="dato-item"><span class="dato-label">Discapacidad</span><span class="dato-valor">' + escapeHtml(n.discapacidad || "Ninguna") + '</span></div>' +
+                '<div class="dato-item"><span class="dato-label">Enfermedad / Condición médica</span><span class="dato-valor">' + escapeHtml(n.enfermedad || "Ninguna") + '</span></div>' +
+                '<div class="dato-item"><span class="dato-label">Dirección / Sector domiciliario</span><span class="dato-valor">' + escapeHtml(n.direccion || "No registrada") + '</span></div>' +
+              '</div>' +
+              '<div class="section-title">Datos del Tutor o Representante</div>' +
+              '<div class="datos-grid">' +
+                '<div class="dato-item"><span class="dato-label">Nombre completo del tutor</span><span class="dato-valor">' + escapeHtml((n.tutor && n.tutor.nombre) || "No registrado") + '</span></div>' +
+                '<div class="dato-item"><span class="dato-label">Parentesco</span><span class="dato-valor">' + escapeHtml((n.tutor && n.tutor.parentesco) || "No especificado") + '</span></div>' +
+                '<div class="dato-item"><span class="dato-label">Teléfono de contacto</span><span class="dato-valor">' +
+                  escapeHtml((n.tutor && n.tutor.telefono) || "No registrado") +
+                  (waHref ? '<br><a class="btn-link btn-success btn-sm" style="margin-top:6px;" href="' + escapeHtml(waHref) + '">Escribir por WhatsApp</a>' : '') +
+                '</span></div>' +
+                '<div class="dato-item"><span class="dato-label">Cédula / Documento</span><span class="dato-valor">' + escapeHtml((n.tutor && n.tutor.cedula) || "No registrada") + '</span></div>' +
+              '</div>' +
+              '<div class="firmas">' +
+                '<div class="firma-linea">Firma del Tutor / Representante</div>' +
+                '<div class="firma-linea">Responsable de Registro — Fundación</div>' +
+              '</div>' +
+              '<div class="ficha-footer">' +
+                '<span>Documento interno de gestión institucional</span>' +
+                '<span>Emitido el ' + escapeHtml(fechaEmision) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
 
-      const w = window.open("", "_blank");
-      w.document.write(`
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-          <meta charset="UTF-8" />
-          <title>Ficha de Expediente - ${escapeHtml(n.codigo_expediente || "")}</title>
-          <style>
-            * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
-            body {
-              margin: 0;
-              padding: 28px;
-              background: #eef2f6;
-              color: #0f172a;
-            }
-            .ficha-page {
-              max-width: 780px;
-              margin: 0 auto;
-              background: #ffffff;
-              border: 1px solid #cbd5e1;
-              border-radius: 10px;
-              overflow: hidden;
-              box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
-            }
-            .ficha-header {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 16px;
-              padding: 20px 24px;
-              background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-              color: #ffffff;
-            }
-            .ficha-brand {
-              display: flex;
-              align-items: center;
-              gap: 14px;
-            }
-            .ficha-logo {
-              width: 68px;
-              height: 68px;
-              object-fit: contain;
-              background: #ffffff;
-              padding: 6px;
-              border-radius: 10px;
-              border: 2px solid rgba(255, 255, 255, 0.4);
-            }
-            .ficha-logo-placeholder {
-              width: 68px;
-              height: 68px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              background: rgba(255, 255, 255, 0.15);
-              border-radius: 10px;
-              border: 1px dashed rgba(255, 255, 255, 0.6);
-              font-size: 11px;
-              text-align: center;
-              padding: 4px;
-            }
-            .ficha-org-name {
-              font-size: 18px;
-              font-weight: 700;
-              margin: 0 0 2px;
-            }
-            .ficha-org-sub {
-              font-size: 12px;
-              opacity: 0.9;
-              margin: 0;
-            }
-            .ficha-code-box {
-              text-align: right;
-              background: rgba(255, 255, 255, 0.14);
-              padding: 10px 14px;
-              border-radius: 8px;
-              border: 1px solid rgba(255, 255, 255, 0.25);
-            }
-            .ficha-code-label {
-              font-size: 10px;
-              text-transform: uppercase;
-              letter-spacing: 0.8px;
-              opacity: 0.85;
-            }
-            .ficha-code-val {
-              font-size: 16px;
-              font-weight: 700;
-              margin-top: 2px;
-            }
-            .ficha-year {
-              font-size: 12px;
-              margin-top: 2px;
-            }
+        fichaAbierta = true;
+        fichaOverlay.style.display = "block";
+        fichaOverlay.setAttribute("aria-hidden", "false");
+        fichaOverlay.scrollTop = 0;
+        document.body.style.overflow = "hidden";
+        try { window.history.pushState({ fichaAbierta: true }, ""); } catch (e) {}
+      };
 
-            .ficha-body {
-              padding: 24px;
-            }
-            .perfil-top {
-              display: flex;
-              gap: 20px;
-              align-items: center;
-              padding-bottom: 18px;
-              margin-bottom: 20px;
-              border-bottom: 2px solid #e2e8f0;
-            }
-            .menor-foto {
-              width: 118px;
-              height: 132px;
-              object-fit: cover;
-              border-radius: 10px;
-              border: 2px solid #cbd5e1;
-              background: #f8fafc;
-              flex-shrink: 0;
-            }
-            .menor-foto-vacia {
-              width: 118px;
-              height: 132px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              border-radius: 10px;
-              border: 2px dashed #cbd5e1;
-              background: #f8fafc;
-              color: #64748b;
-              font-size: 12px;
-              text-align: center;
-              padding: 8px;
-              flex-shrink: 0;
-            }
-            .menor-nombre {
-              font-size: 21px;
-              font-weight: 700;
-              color: #0f172a;
-              margin: 0 0 8px;
-            }
-            .badges {
-              display: flex;
-              flex-wrap: wrap;
-              gap: 8px;
-            }
-            .badge {
-              background: #eff6ff;
-              color: #1e40af;
-              border: 1px solid #bfdbfe;
-              padding: 4px 10px;
-              border-radius: 999px;
-              font-size: 12px;
-              font-weight: 600;
-            }
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
 
-            .section-title {
-              font-size: 13px;
-              font-weight: 700;
-              text-transform: uppercase;
-              letter-spacing: 0.6px;
-              color: #1e3a8a;
-              border-left: 4px solid #1d4ed8;
-              padding-left: 10px;
-              margin: 18px 0 12px;
-            }
-            .datos-grid {
-              display: grid;
-              grid-template-columns: repeat(2, 1fr);
-              gap: 10px 16px;
-            }
-            .dato-item {
-              background: #f8fafc;
-              border: 1px solid #e2e8f0;
-              border-radius: 8px;
-              padding: 10px 12px;
-            }
-            .dato-item.full-row {
-              grid-column: 1 / -1;
-            }
-            .dato-label {
-              display: block;
-              font-size: 11px;
-              font-weight: 600;
-              color: #64748b;
-              margin-bottom: 3px;
-            }
-            .dato-valor {
-              font-size: 13.5px;
-              font-weight: 600;
-              color: #0f172a;
-            }
-
-            .firmas {
-              display: grid;
-              grid-template-columns: repeat(2, 1fr);
-              gap: 36px;
-              margin-top: 44px;
-              padding-top: 12px;
-            }
-            .firma-linea {
-              border-top: 1px solid #475569;
-              text-align: center;
-              padding-top: 6px;
-              font-size: 12px;
-              color: #334155;
-            }
-            .ficha-footer {
-              margin-top: 24px;
-              padding-top: 12px;
-              border-top: 1px solid #e2e8f0;
-              display: flex;
-              justify-content: space-between;
-              font-size: 11px;
-              color: #64748b;
-            }
-
-            .no-print-bar {
-              max-width: 780px;
-              margin: 0 auto 14px;
-              display: flex;
-              justify-content: flex-end;
-              gap: 8px;
-            }
-            .btn-print {
-              background: #1d4ed8;
-              color: #fff;
-              border: none;
-              padding: 8px 16px;
-              border-radius: 8px;
-              font-weight: 600;
-              cursor: pointer;
-            }
-
-            @media print {
-              body { background: #ffffff; padding: 0; }
-              .no-print-bar { display: none; }
-              .ficha-page { box-shadow: none; border: none; max-width: 100%; }
-              .ficha-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-              .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-              .dato-item { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            }
-          </style>
-        </head>
-        <body>
-          <div class="no-print-bar">
-            <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
-          </div>
-
-          <div class="ficha-page">
-            <div class="ficha-header">
-              <div class="ficha-brand">
-                ${logoSrc
-                  ? `<img class="ficha-logo" src="${logoSrc}" alt="Logo Fundación" />`
-                  : `<div class="ficha-logo-placeholder">Sin Logo</div>`
-                }
-                <div>
-                  <h1 class="ficha-org-name">Fundación Social Rey de Paz</h1>
-                  <p class="ficha-org-sub">Ficha de Registro e Información Integral del Menor</p>
-                </div>
-              </div>
-              <div class="ficha-code-box">
-                <div class="ficha-code-label">Código Expediente</div>
-                <div class="ficha-code-val">${escapeHtml(n.codigo_expediente || "S/C")}</div>
-                <div class="ficha-year">Año: ${escapeHtml(String(n.anio_registro || ""))}</div>
-              </div>
-            </div>
-
-            <div class="ficha-body">
-              <div class="perfil-top">
-                ${n.foto
-                  ? `<img class="menor-foto" src="${n.foto}" alt="Foto del menor" />`
-                  : `<div class="menor-foto-vacia">Sin fotografía registrada</div>`
-                }
-                <div>
-                  <h2 class="menor-nombre">${escapeHtml(nombreCompleto)}</h2>
-                  <div class="badges">
-                    ${n.anio_escolar ? `<span class="badge">Curso: ${escapeHtml(n.anio_escolar)}</span>` : ""}
-                    ${n.genero ? `<span class="badge">Género: ${escapeHtml(n.genero)}</span>` : ""}
-                    ${n.fecha_nacimiento ? `<span class="badge">Nac.: ${escapeHtml(n.fecha_nacimiento)}</span>` : ""}
-                  </div>
-                </div>
-              </div>
-
-              <div class="section-title">Datos Generales y Condición del Menor</div>
-              <div class="datos-grid">
-                <div class="dato-item">
-                  <span class="dato-label">Condición económica</span>
-                  <span class="dato-valor">${escapeHtml(n.condicion_economica || "No especificada")}</span>
-                </div>
-                <div class="dato-item">
-                  <span class="dato-label">Año escolar</span>
-                  <span class="dato-valor">${escapeHtml(n.anio_escolar || "No especificado")}</span>
-                </div>
-                <div class="dato-item">
-                  <span class="dato-label">Discapacidad</span>
-                  <span class="dato-valor">${escapeHtml(n.discapacidad || "Ninguna")}</span>
-                </div>
-                <div class="dato-item">
-                  <span class="dato-label">Enfermedad / Condición médica</span>
-                  <span class="dato-valor">${escapeHtml(n.enfermedad || "Ninguna")}</span>
-                </div>
-                <div class="dato-item full-row">
-                  <span class="dato-label">Dirección / Sector domiciliario</span>
-                  <span class="dato-valor">${escapeHtml(n.direccion || "No registrada")}</span>
-                </div>
-              </div>
-
-              <div class="section-title">Datos del Tutor o Representante</div>
-              <div class="datos-grid">
-                <div class="dato-item">
-                  <span class="dato-label">Nombre completo del tutor</span>
-                  <span class="dato-valor">${escapeHtml(n.tutor?.nombre || "No registrado")}</span>
-                </div>
-                <div class="dato-item">
-                  <span class="dato-label">Parentesco</span>
-                  <span class="dato-valor">${escapeHtml(n.tutor?.parentesco || "No especificado")}</span>
-                </div>
-                <div class="dato-item">
-                  <span class="dato-label">Teléfono de contacto</span>
-                  <span class="dato-valor">${escapeHtml(n.tutor?.telefono || "No registrado")}</span>
-                </div>
-                <div class="dato-item">
-                  <span class="dato-label">Cédula / Documento</span>
-                  <span class="dato-valor">${escapeHtml(n.tutor?.cedula || "No registrada")}</span>
-                </div>
-              </div>
-
-              <div class="firmas">
-                <div class="firma-linea">Firma del Tutor / Representante</div>
-                <div class="firma-linea">Responsable de Registro — Fundación</div>
-              </div>
-
-              <div class="ficha-footer">
-                <span>Documento interno de gestión institucional</span>
-                <span>Emitido el ${escapeHtml(fechaEmision)}</span>
-              </div>
-            </div>
-          </div>
-        </body>
-        </html>
-      `);
-      w.document.close();
-    };
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    cargarLogoFundacion();
-    escucharExpedientes();
+      cargarLogoFundacion();
+      iniciarSincronizacion();
+    })();
   </script>
 </body>
 </html>
