@@ -799,6 +799,7 @@
         return siglas + "-" + String(siguiente).padStart(3, "0");
       }
 
+      // Formato oficial WhatsApp: https://wa.me/<numero>?text=<texto> (solo dígitos en número)
       function formatearTelefonoWhatsApp(telefono, codigoPais) {
         const cp = codigoPais || "593";
         let digitos = String(telefono || "").replace(/\D/g, "");
@@ -817,8 +818,37 @@
         const nombreMenor = ((nino.nombres || "") + " " + (nino.apellidos || "")).trim();
         const saludoTutor = (nino.tutor && nino.tutor.nombre) ? "Hola " + nino.tutor.nombre : "Hola";
         const texto = saludoTutor + ", le saludamos de la Fundación Social Rey de Paz respecto al expediente de " + (nombreMenor || "su representado") + ".";
-        return "whatsapp://send?phone=" + encodeURIComponent(tel) + "&text=" + encodeURIComponent(texto);
+        return "https://wa.me/" + tel + "?text=" + encodeURIComponent(texto);
       }
+
+      function abrirEnlaceExternoWhatsApp(url) {
+        if (!url) return;
+        try {
+          if (window.top && window.top !== window) {
+            window.top.location.href = url;
+            return;
+          }
+        } catch (e) {}
+        try {
+          const abierta = window.open(url, "_blank", "noopener,noreferrer");
+          if (!abierta) {
+            window.location.href = url;
+          }
+        } catch (e2) {
+          window.location.href = url;
+        }
+      }
+
+      window.abrirWhatsAppTutorPorId = function (id) {
+        const n = expedientesCache.find(function (item) { return item.id === id; });
+        if (!n) return;
+        const url = construirEnlaceWhatsAppTutor(n);
+        if (!url) {
+          alert("Este expediente no tiene un teléfono de tutor registrado.");
+          return;
+        }
+        abrirEnlaceExternoWhatsApp(url);
+      };
 
       function obtenerTelefonosPorSector(sectorNombre, listaExpedientes) {
         const telefonos = new Set();
@@ -854,7 +884,7 @@
           "\nTeléfonos encontrados (" + telefonos.length + "):\n\n" + listaTexto +
           "\n\nSe intentaron copiar al portapapeles. A continuación se abrirá WhatsApp."
         );
-        window.location.href = "whatsapp://send?text=" + mensaje;
+        abrirEnlaceExternoWhatsApp("https://wa.me/?text=" + mensaje);
       };
 
       window.descargarContactosSectorVCF = function (sectorEncoded) {
@@ -1163,7 +1193,6 @@
           }
         );
 
-        // Respaldo de seguridad si en 5 segundos el WebView aún no recibe respuesta
         setTimeout(function () {
           if (!expedientesCache.length) {
             forzarCargaDirecta();
@@ -1304,7 +1333,7 @@
         if (!href) {
           return '<span class="btn-link btn-disabled btn-sm" title="Sin teléfono de tutor">Sin tel.</span>';
         }
-        return '<a class="btn-link btn-success btn-sm" href="' + escapeHtml(href) + '">WhatsApp</a>';
+        return '<button type="button" class="btn-success btn-sm" onclick="window.abrirWhatsAppTutorPorId(\'' + n.id + '\')">WhatsApp</button>';
       }
 
       function filaNinoHtml(n, incluirDireccion) {
@@ -1522,7 +1551,7 @@
                 '<div class="dato-item"><span class="dato-label">Parentesco</span><span class="dato-valor">' + escapeHtml((n.tutor && n.tutor.parentesco) || "No especificado") + '</span></div>' +
                 '<div class="dato-item"><span class="dato-label">Teléfono de contacto</span><span class="dato-valor">' +
                   escapeHtml((n.tutor && n.tutor.telefono) || "No registrado") +
-                  (waHref ? '<br><a class="btn-link btn-success btn-sm" style="margin-top:6px;" href="' + escapeHtml(waHref) + '">Escribir por WhatsApp</a>' : '') +
+                  (waHref ? '<br><button type="button" class="btn-success btn-sm" style="margin-top:6px;" onclick="window.abrirWhatsAppTutorPorId(\'' + n.id + '\')">Escribir por WhatsApp</button>' : '') +
                 '</span></div>' +
                 '<div class="dato-item"><span class="dato-label">Cédula / Documento</span><span class="dato-valor">' + escapeHtml((n.tutor && n.tutor.cedula) || "No registrada") + '</span></div>' +
               '</div>' +
