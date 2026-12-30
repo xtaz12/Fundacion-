@@ -158,7 +158,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .cajas-stats {
       display: grid;
@@ -214,14 +214,28 @@
       display: flex; gap: 10px; margin-bottom: 12px;
       align-items: center; justify-content: space-between; flex-wrap: wrap;
     }
-    .search-box { flex: 1 1 220px; max-width: 340px; }
+    .filters-row {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      width: 100%;
+    }
+    .search-box { flex: 1 1 220px; max-width: 360px; }
+    .age-filter-select { width: auto; min-width: 190px; font-size: 0.84rem; padding: 6px 10px; }
     .view-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 
-    .sectors-summary { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .summary-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .sector-pill {
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
       padding: 4px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
     }
+    .age-pill {
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+      padding: 4px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      cursor: pointer;
+    }
+    .age-pill.active {
+      background: var(--success); color: #fff; border-color: var(--success);
+    }
+
     .sector-group {
       border: 1px solid var(--border); border-radius: 10px;
       margin-bottom: 14px; overflow: hidden; background: #fff;
@@ -239,7 +253,7 @@
     }
 
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 620px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 660px; }
     th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     .sector-group table tr:last-child td { border-bottom: none; }
     th { background: #f8fafc; font-weight: 700; }
@@ -330,7 +344,6 @@
     .datos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
     @media (max-width: 600px) { .datos-grid { grid-template-columns: 1fr; } }
     .dato-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; }
-    .dato-item.full-row { grid-column: 1 / -1; }
     .dato-label { display: block; font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 3px; }
     .dato-valor { font-size: 13px; font-weight: 600; color: #0f172a; word-break: break-word; }
     .firmas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 38px; padding-top: 10px; }
@@ -498,9 +511,16 @@
       <section class="card">
         <div class="toolbar">
           <h3 style="margin:0;">
-            Expedientes (<span id="total-count">0</span>) · Sectores (<span id="sectors-count">0</span>)
+            Expedientes (<span id="total-count">0</span>) · Grupos (<span id="groups-count">0</span>)
           </h3>
-          <input type="search" id="search-input" class="search-box" placeholder="Buscar sector, código, nombre o tutor..." />
+          <div class="filters-row">
+            <input type="search" id="search-input" class="search-box" placeholder="Buscar sector, código, edad, nombre o tutor..." />
+            <select id="age-filter-select" class="age-filter-select" aria-label="Filtrar por edad">
+              <option value="todos">Todas las edades</option>
+              <option value="__MESES__">Solo bebés (en meses)</option>
+              <option value="__SIN_FECHA__">Sin fecha de nacimiento</option>
+            </select>
+          </div>
         </div>
 
         <!-- ESTADO DE SINCRONIZACIÓN Y BOTÓN REINTENTAR -->
@@ -534,15 +554,26 @@
         </div>
 
         <div class="view-tabs">
-          <button type="button" class="btn-outline btn-sm active" id="btn-view-sectors">Agrupados por Sector / Dirección</button>
+          <button type="button" class="btn-outline btn-sm active" id="btn-view-ages">Agrupados por Edad</button>
+          <button type="button" class="btn-outline btn-sm" id="btn-view-sectors">Agrupados por Sector</button>
           <button type="button" class="btn-outline btn-sm" id="btn-view-table">Vista de Tabla</button>
         </div>
 
-        <div id="sectors-view">
-          <div class="sectors-summary" id="sectors-summary"></div>
+        <!-- RESUMEN DE EDADES (CLICKEABLE PARA FILTRAR) -->
+        <div class="summary-pills" id="age-summary"></div>
+
+        <!-- VISTA AGRUPADA POR EDAD -->
+        <div id="ages-view">
+          <div id="ages-container">Cargando expedientes...</div>
+        </div>
+
+        <!-- VISTA AGRUPADA POR DIRECCIÓN / SECTOR -->
+        <div id="sectors-view" style="display:none;">
+          <div class="summary-pills" id="sectors-summary"></div>
           <div id="sectors-container">Cargando expedientes...</div>
         </div>
 
+        <!-- VISTA DE TABLA CLÁSICA -->
         <div id="table-view" style="display:none;">
           <div class="table-wrap">
             <table>
@@ -551,13 +582,14 @@
                   <th>Foto</th>
                   <th>Código</th>
                   <th>Menor</th>
+                  <th>Edad</th>
                   <th>Caja Navideña</th>
-                  <th>Dirección / Sector</th>
+                  <th>Sector</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
               <tbody id="ninos-tbody">
-                <tr><td colspan="6">Cargando expedientes...</td></tr>
+                <tr><td colspan="7">Cargando expedientes...</td></tr>
               </tbody>
             </table>
           </div>
@@ -589,7 +621,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE COMPAT SDK (MÁS ESTABLE EN WEBVIEW DE APPCREATOR24) -->
+  <!-- FIREBASE COMPAT SDK -->
   <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
   <script>
@@ -614,8 +646,11 @@
       const formStatus = document.getElementById("form-status");
       const tbody = document.getElementById("ninos-tbody");
       const searchInput = document.getElementById("search-input");
+      const ageFilterSelect = document.getElementById("age-filter-select");
       const totalCount = document.getElementById("total-count");
-      const sectorsCount = document.getElementById("sectors-count");
+      const groupsCount = document.getElementById("groups-count");
+      const ageSummary = document.getElementById("age-summary");
+      const agesContainer = document.getElementById("ages-container");
       const sectorsSummary = document.getElementById("sectors-summary");
       const sectorsContainer = document.getElementById("sectors-container");
       const direccionesDatalist = document.getElementById("direcciones-sugeridas");
@@ -628,8 +663,10 @@
       const countProcesoEl = document.getElementById("count-proceso");
       const countFaltaEl = document.getElementById("count-falta");
 
+      const btnViewAges = document.getElementById("btn-view-ages");
       const btnViewSectors = document.getElementById("btn-view-sectors");
       const btnViewTable = document.getElementById("btn-view-table");
+      const agesView = document.getElementById("ages-view");
       const sectorsView = document.getElementById("sectors-view");
       const tableView = document.getElementById("table-view");
 
@@ -667,13 +704,94 @@
       let tempLogoBase64 = "";
       let mediaStream = null;
       let currentFacingMode = "environment";
-      let activeView = "sectors";
+      let activeView = "ages";
       let activeCajaFilter = "todos";
+      let activeAgeFilter = "todos";
       let fichaAbierta = false;
       let unsubscribeSnapshot = null;
 
       let db = null;
       let FieldValue = null;
+
+      // --- CLASIFICACIÓN POR EDAD (MESES Y AÑOS) ---
+      function calcularEdadInfo(fechaNacimiento) {
+        if (!fechaNacimiento) {
+          return {
+            key: "__SIN_FECHA__",
+            label: "Sin fecha de nacimiento",
+            shortLabel: "Sin fecha",
+            sortRank: 999999,
+            isMonths: false,
+            years: null,
+            months: null
+          };
+        }
+
+        const partes = String(fechaNacimiento).split("-");
+        if (partes.length !== 3) {
+          return {
+            key: "__SIN_FECHA__",
+            label: "Sin fecha de nacimiento",
+            shortLabel: "Sin fecha",
+            sortRank: 999999,
+            isMonths: false,
+            years: null,
+            months: null
+          };
+        }
+
+        const year = Number(partes[0]);
+        const month = Number(partes[1]) - 1;
+        const day = Number(partes[2]);
+        const birth = new Date(year, month, day);
+        if (isNaN(birth.getTime())) {
+          return {
+            key: "__SIN_FECHA__",
+            label: "Sin fecha de nacimiento",
+            shortLabel: "Sin fecha",
+            sortRank: 999999,
+            isMonths: false,
+            years: null,
+            months: null
+          };
+        }
+
+        const hoy = new Date();
+        let years = hoy.getFullYear() - birth.getFullYear();
+        let months = (hoy.getFullYear() - birth.getFullYear()) * 12 + (hoy.getMonth() - birth.getMonth());
+        if (hoy.getDate() < birth.getDate()) {
+          months -= 1;
+          years -= 1;
+        }
+        if (months < 0) months = 0;
+        if (years < 0) years = 0;
+
+        if (years < 1) {
+          const m = Math.max(0, Math.min(11, months));
+          const label = m === 0 ? "Recién nacido (0 meses)" : (m === 1 ? "1 mes" : m + " meses");
+          const shortLabel = m === 1 ? "1 mes" : m + " meses";
+          return {
+            key: "MES_" + m,
+            label: label,
+            shortLabel: shortLabel,
+            sortRank: m,
+            isMonths: true,
+            years: 0,
+            months: m
+          };
+        }
+
+        const labelAnios = years === 1 ? "1 año" : years + " años";
+        return {
+          key: "ANIO_" + years,
+          label: labelAnios,
+          shortLabel: labelAnios,
+          sortRank: 100 + years,
+          isMonths: false,
+          years: years,
+          months: months
+        };
+      }
 
       function setSyncStatus(msg, isError) {
         syncStatusText.textContent = msg;
@@ -799,7 +917,6 @@
         return siglas + "-" + String(siguiente).padStart(3, "0");
       }
 
-      // Formato oficial WhatsApp: https://wa.me/<numero>?text=<texto> (solo dígitos en número)
       function formatearTelefonoWhatsApp(telefono, codigoPais) {
         const cp = codigoPais || "593";
         let digitos = String(telefono || "").replace(/\D/g, "");
@@ -831,9 +948,7 @@
         } catch (e) {}
         try {
           const abierta = window.open(url, "_blank", "noopener,noreferrer");
-          if (!abierta) {
-            window.location.href = url;
-          }
+          if (!abierta) window.location.href = url;
         } catch (e2) {
           window.location.href = url;
         }
@@ -951,6 +1066,17 @@
         });
       });
 
+      ageFilterSelect.addEventListener("change", function () {
+        activeAgeFilter = ageFilterSelect.value;
+        renderVistas();
+      });
+
+      window.seleccionarFiltroEdad = function (ageKey) {
+        activeAgeFilter = (activeAgeFilter === ageKey) ? "todos" : ageKey;
+        ageFilterSelect.value = activeAgeFilter;
+        renderVistas();
+      };
+
       direccionInput.addEventListener("input", function () {
         if (!docIdInput.value) {
           codigoInput.value = generarCodigoPorSector(direccionInput.value);
@@ -969,23 +1095,20 @@
         }).join("");
       }
 
-      btnViewSectors.addEventListener("click", function () {
-        activeView = "sectors";
-        btnViewSectors.classList.add("active");
-        btnViewTable.classList.remove("active");
-        sectorsView.style.display = "block";
-        tableView.style.display = "none";
+      function setActiveView(viewName) {
+        activeView = viewName;
+        btnViewAges.classList.toggle("active", viewName === "ages");
+        btnViewSectors.classList.toggle("active", viewName === "sectors");
+        btnViewTable.classList.toggle("active", viewName === "table");
+        agesView.style.display = viewName === "ages" ? "block" : "none";
+        sectorsView.style.display = viewName === "sectors" ? "block" : "none";
+        tableView.style.display = viewName === "table" ? "block" : "none";
         renderVistas();
-      });
+      }
 
-      btnViewTable.addEventListener("click", function () {
-        activeView = "table";
-        btnViewTable.classList.add("active");
-        btnViewSectors.classList.remove("active");
-        tableView.style.display = "block";
-        sectorsView.style.display = "none";
-        renderVistas();
-      });
+      btnViewAges.addEventListener("click", function () { setActiveView("ages"); });
+      btnViewSectors.addEventListener("click", function () { setActiveView("sectors"); });
+      btnViewTable.addEventListener("click", function () { setActiveView("table"); });
 
       function resizeSourceToBase64(source, srcWidth, srcHeight, maxSize, quality) {
         const scale = Math.min((maxSize || 450) / srcWidth, (maxSize || 450) / srcHeight, 1);
@@ -1162,8 +1285,9 @@
         } catch (err) {
           setSyncStatus("Error de conexión al cargar: " + err.message, true);
           if (!expedientesCache.length) {
+            agesContainer.innerHTML = '<p style="color:#991b1b;">No se pudieron cargar los expedientes: ' + escapeHtml(err.message) + '</p>';
             sectorsContainer.innerHTML = '<p style="color:#991b1b;">No se pudieron cargar los expedientes: ' + escapeHtml(err.message) + '</p>';
-            tbody.innerHTML = '<tr><td colspan="6">Error al cargar datos: ' + escapeHtml(err.message) + '</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7">Error al cargar datos: ' + escapeHtml(err.message) + '</td></tr>';
           }
         }
       }
@@ -1218,10 +1342,40 @@
         countFaltaEl.textContent = faltan;
       }
 
+      function sincronizarOpcionesFiltroEdad(baseLista) {
+        const mapaEdades = new Map();
+        for (let i = 0; i < baseLista.length; i++) {
+          const info = calcularEdadInfo(baseLista[i].fecha_nacimiento);
+          if (info.key === "__SIN_FECHA__" || info.isMonths) continue;
+          if (!mapaEdades.has(info.key)) {
+            mapaEdades.set(info.key, info);
+          }
+        }
+        const ordenadas = Array.from(mapaEdades.values()).sort(function (a, b) {
+          return a.sortRank - b.sortRank;
+        });
+
+        const valorActual = activeAgeFilter;
+        const opcionesFijas = [
+          '<option value="todos">Todas las edades</option>',
+          '<option value="__MESES__">Solo bebés (en meses)</option>'
+        ];
+        const opcionesDinamicas = ordenadas.map(function (info) {
+          return '<option value="' + escapeHtml(info.key) + '">' + escapeHtml(info.label) + '</option>';
+        });
+        opcionesDinamicas.push('<option value="__SIN_FECHA__">Sin fecha de nacimiento</option>');
+
+        ageFilterSelect.innerHTML = opcionesFijas.concat(opcionesDinamicas).join("");
+        const existe = Array.from(ageFilterSelect.options).some(function (o) { return o.value === valorActual; });
+        ageFilterSelect.value = existe ? valorActual : "todos";
+        activeAgeFilter = ageFilterSelect.value;
+      }
+
       function obtenerFiltrados() {
         const q = (searchInput.value || "").toLowerCase().trim();
         const filtradosTexto = expedientesCache.filter(function (item) {
           const estado = normalizarEstadoCaja(item.estado_caja);
+          const edadInfo = calcularEdadInfo(item.fecha_nacimiento);
           const texto = [
             item.codigo_expediente,
             item.nombres,
@@ -1229,6 +1383,7 @@
             item.direccion,
             normalizarSector(item.direccion),
             item.anio_escolar,
+            edadInfo.label,
             estado,
             item.tutor && item.tutor.nombre,
             item.tutor && item.tutor.telefono,
@@ -1238,17 +1393,117 @@
         });
 
         actualizarContadoresCajas(filtradosTexto);
+        sincronizarOpcionesFiltroEdad(filtradosTexto);
 
-        if (activeCajaFilter === "todos") return filtradosTexto;
-        return filtradosTexto.filter(function (item) {
-          return normalizarEstadoCaja(item.estado_caja) === activeCajaFilter;
+        const filtradosCaja = (activeCajaFilter === "todos")
+          ? filtradosTexto
+          : filtradosTexto.filter(function (item) { return normalizarEstadoCaja(item.estado_caja) === activeCajaFilter; });
+
+        if (activeAgeFilter === "todos") return filtradosCaja;
+        if (activeAgeFilter === "__MESES__") {
+          return filtradosCaja.filter(function (item) { return calcularEdadInfo(item.fecha_nacimiento).isMonths; });
+        }
+        return filtradosCaja.filter(function (item) {
+          return calcularEdadInfo(item.fecha_nacimiento).key === activeAgeFilter;
         });
+      }
+
+      function renderResumenEdades(baseLista) {
+        const grupos = new Map();
+        let totalMeses = 0;
+
+        for (let i = 0; i < baseLista.length; i++) {
+          const info = calcularEdadInfo(baseLista[i].fecha_nacimiento);
+          if (info.isMonths) totalMeses++;
+          if (!grupos.has(info.key)) {
+            grupos.set(info.key, { info: info, count: 0 });
+          }
+          grupos.get(info.key).count += 1;
+        }
+
+        const ordenados = Array.from(grupos.values()).sort(function (a, b) {
+          return a.info.sortRank - b.info.sortRank;
+        });
+
+        const pills = [];
+        if (totalMeses > 0) {
+          const actMeses = activeAgeFilter === "__MESES__" ? " active" : "";
+          pills.push(
+            '<button type="button" class="age-pill' + actMeses + '" onclick="window.seleccionarFiltroEdad(\'__MESES__\')">' +
+              'Bebés (meses): <strong>' + totalMeses + '</strong>' +
+            '</button>'
+          );
+        }
+
+        for (let i = 0; i < ordenados.length; i++) {
+          const g = ordenados[i];
+          const act = activeAgeFilter === g.info.key ? " active" : "";
+          pills.push(
+            '<button type="button" class="age-pill' + act + '" onclick="window.seleccionarFiltroEdad(\'' + g.info.key + '\')">' +
+              escapeHtml(g.info.shortLabel) + ': <strong>' + g.count + '</strong>' +
+            '</button>'
+          );
+        }
+
+        ageSummary.innerHTML = pills.join("");
       }
 
       function renderVistas() {
         const filtrados = obtenerFiltrados();
         totalCount.textContent = filtrados.length;
+        renderResumenEdades(expedientesCache);
 
+        if (!filtrados.length) {
+          groupsCount.textContent = "0";
+          sectorsSummary.innerHTML = "";
+          agesContainer.innerHTML = '<p style="color:var(--muted);">No hay expedientes para el filtro seleccionado.</p>';
+          sectorsContainer.innerHTML = '<p style="color:var(--muted);">No hay expedientes para el filtro seleccionado.</p>';
+          tbody.innerHTML = '<tr><td colspan="7">No hay expedientes para el filtro seleccionado.</td></tr>';
+          return;
+        }
+
+        // 1. Agrupados por Edad
+        const edadMap = new Map();
+        for (let i = 0; i < filtrados.length; i++) {
+          const n = filtrados[i];
+          const info = calcularEdadInfo(n.fecha_nacimiento);
+          if (!edadMap.has(info.key)) {
+            edadMap.set(info.key, { info: info, lista: [] });
+          }
+          edadMap.get(info.key).lista.push(n);
+        }
+        const edadesOrdenadas = Array.from(edadMap.values()).sort(function (a, b) {
+          return a.info.sortRank - b.info.sortRank;
+        });
+
+        agesContainer.innerHTML = edadesOrdenadas.map(function (grupo) {
+          const lista = grupo.lista;
+          const comp = lista.filter(function (x) { return normalizarEstadoCaja(x.estado_caja) === "Completa"; }).length;
+          const proc = lista.filter(function (x) { return normalizarEstadoCaja(x.estado_caja) === "En proceso"; }).length;
+          const falt = lista.filter(function (x) { return normalizarEstadoCaja(x.estado_caja) === "Falta caja"; }).length;
+
+          return (
+            '<div class="sector-group">' +
+              '<div class="sector-header">' +
+                '<div>' +
+                  '<span class="sector-title">' + escapeHtml(grupo.info.label) + '</span>' +
+                  '<div class="sector-substats">Completas: <strong>' + comp + '</strong> · En proceso: <strong>' + proc + '</strong> · Falta caja: <strong>' + falt + '</strong></div>' +
+                '</div>' +
+                '<div class="sector-header-right">' +
+                  '<span class="sector-count">' + lista.length + ' ' + (lista.length === 1 ? "niño" : "niños") + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="table-wrap">' +
+                '<table>' +
+                  '<thead><tr><th>Foto</th><th>Código</th><th>Menor</th><th>Edad</th><th>Caja Navideña</th><th>Sector</th><th>Acciones</th></tr></thead>' +
+                  '<tbody>' + lista.map(function (n) { return filaNinoHtml(n, "sector"); }).join("") + '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        // 2. Agrupados por Sector
         const gruposMap = new Map();
         for (let i = 0; i < filtrados.length; i++) {
           const n = filtrados[i];
@@ -1262,15 +1517,6 @@
           if (b[0] === "Sin dirección / sector") return -1;
           return a[0].localeCompare(b[0]);
         });
-
-        sectorsCount.textContent = gruposOrdenados.length;
-
-        if (!filtrados.length) {
-          sectorsSummary.innerHTML = "";
-          sectorsContainer.innerHTML = '<p style="color:var(--muted);">No hay expedientes para el filtro seleccionado.</p>';
-          tbody.innerHTML = '<tr><td colspan="6">No hay expedientes para el filtro seleccionado.</td></tr>';
-          return;
-        }
 
         sectorsSummary.innerHTML = gruposOrdenados.map(function (entry) {
           const sector = entry[0];
@@ -1305,15 +1551,18 @@
               '</div>' +
               '<div class="table-wrap">' +
                 '<table>' +
-                  '<thead><tr><th>Foto</th><th>Código</th><th>Menor</th><th>Caja Navideña</th><th>Tutor</th><th>Acciones</th></tr></thead>' +
-                  '<tbody>' + lista.map(function (n) { return filaNinoHtml(n, false); }).join("") + '</tbody>' +
+                  '<thead><tr><th>Foto</th><th>Código</th><th>Menor</th><th>Edad</th><th>Caja Navideña</th><th>Tutor</th><th>Acciones</th></tr></thead>' +
+                  '<tbody>' + lista.map(function (n) { return filaNinoHtml(n, "tutor"); }).join("") + '</tbody>' +
                 '</table>' +
               '</div>' +
             '</div>'
           );
         }).join("");
 
-        tbody.innerHTML = filtrados.map(function (n) { return filaNinoHtml(n, true); }).join("");
+        // 3. Tabla clásica
+        tbody.innerHTML = filtrados.map(function (n) { return filaNinoHtml(n, "sector"); }).join("");
+
+        groupsCount.textContent = activeView === "ages" ? edadesOrdenadas.length : gruposOrdenados.length;
       }
 
       function selectorCajaHtml(n) {
@@ -1336,10 +1585,11 @@
         return '<button type="button" class="btn-success btn-sm" onclick="window.abrirWhatsAppTutorPorId(\'' + n.id + '\')">WhatsApp</button>';
       }
 
-      function filaNinoHtml(n, incluirDireccion) {
-        const quintaColumna = incluirDireccion
-          ? escapeHtml(normalizarSector(n.direccion))
-          : escapeHtml((n.tutor && n.tutor.nombre) || "—");
+      function filaNinoHtml(n, modoColumnaExtra) {
+        const edadInfo = calcularEdadInfo(n.fecha_nacimiento);
+        const columnaExtra = modoColumnaExtra === "tutor"
+          ? escapeHtml((n.tutor && n.tutor.nombre) || "—")
+          : escapeHtml(normalizarSector(n.direccion));
         const nombreCompleto = ((n.nombres || "") + " " + (n.apellidos || "")).trim();
 
         return (
@@ -1350,8 +1600,9 @@
             ) + '</td>' +
             '<td><strong>' + escapeHtml(n.codigo_expediente || "") + '</strong></td>' +
             '<td>' + escapeHtml(nombreCompleto) + '</td>' +
+            '<td>' + escapeHtml(edadInfo.shortLabel) + '</td>' +
             '<td>' + selectorCajaHtml(n) + '</td>' +
-            '<td>' + quintaColumna + '</td>' +
+            '<td>' + columnaExtra + '</td>' +
             '<td class="actions-cell">' +
               botonWhatsAppTutorHtml(n) +
               '<button type="button" class="btn-secondary btn-sm" onclick="window.editarExpediente(\'' + n.id + '\')">Editar</button>' +
@@ -1499,6 +1750,7 @@
         });
         const nombreCompleto = ((n.nombres || "") + " " + (n.apellidos || "")).trim() || "Sin nombre";
         const estadoCaja = normalizarEstadoCaja(n.estado_caja);
+        const edadInfo = calcularEdadInfo(n.fecha_nacimiento);
         const waHref = construirEnlaceWhatsAppTutor(n);
 
         fichaContent.innerHTML =
@@ -1529,6 +1781,7 @@
                 '<div>' +
                   '<h2 class="menor-nombre">' + escapeHtml(nombreCompleto) + '</h2>' +
                   '<div class="badges">' +
+                    '<span class="badge">Edad: ' + escapeHtml(edadInfo.shortLabel) + '</span>' +
                     '<span class="badge">Caja navideña: ' + escapeHtml(estadoCaja) + '</span>' +
                     (n.anio_escolar ? '<span class="badge">Curso: ' + escapeHtml(n.anio_escolar) + '</span>' : '') +
                     (n.genero ? '<span class="badge">Género: ' + escapeHtml(n.genero) + '</span>' : '') +
@@ -1538,12 +1791,13 @@
               '</div>' +
               '<div class="section-title">Datos Generales y Condición del Menor</div>' +
               '<div class="datos-grid">' +
+                '<div class="dato-item"><span class="dato-label">Edad calculada</span><span class="dato-valor">' + escapeHtml(edadInfo.label) + '</span></div>' +
                 '<div class="dato-item"><span class="dato-label">Estado de caja navideña</span><span class="dato-valor">' + escapeHtml(estadoCaja) + '</span></div>' +
                 '<div class="dato-item"><span class="dato-label">Condición económica</span><span class="dato-valor">' + escapeHtml(n.condicion_economica || "No especificada") + '</span></div>' +
                 '<div class="dato-item"><span class="dato-label">Año escolar</span><span class="dato-valor">' + escapeHtml(n.anio_escolar || "No especificado") + '</span></div>' +
                 '<div class="dato-item"><span class="dato-label">Discapacidad</span><span class="dato-valor">' + escapeHtml(n.discapacidad || "Ninguna") + '</span></div>' +
                 '<div class="dato-item"><span class="dato-label">Enfermedad / Condición médica</span><span class="dato-valor">' + escapeHtml(n.enfermedad || "Ninguna") + '</span></div>' +
-                '<div class="dato-item"><span class="dato-label">Dirección / Sector domiciliario</span><span class="dato-valor">' + escapeHtml(n.direccion || "No registrada") + '</span></div>' +
+                '<div class="dato-item full-row"><span class="dato-label">Dirección / Sector domiciliario</span><span class="dato-valor">' + escapeHtml(n.direccion || "No registrada") + '</span></div>' +
               '</div>' +
               '<div class="section-title">Datos del Tutor o Representante</div>' +
               '<div class="datos-grid">' +
